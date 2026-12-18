@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { onAuthStateChanged, User } from 'firebase/auth';
+import { onAuthStateChanged, signOut } from 'firebase/auth';
 import { AboutPage, ContactPage } from './components/AboutAndContactPages';
 import { AdminDashboardPage } from './components/AdminDashboardPage';
 import { AtelierBagDrawer } from './components/AtelierBagDrawer';
@@ -25,14 +25,23 @@ import {
   CURATED_COLLECTIONS,
 } from './data/catalogSeed';
 import { ATELIER_PIECES } from './data/sizingData';
-import { auth, BOOTSTRAPPED_ADMIN_EMAIL } from './firebase';
+import { auth } from './firebase';
 import {
-  checkUserAdminDoc,
+  addServerCartItem,
+  clearServerCart,
   fetchCatalogData,
+  fetchCurrentSessionUser,
+  fetchServerCart,
   fetchUserWishlistIds,
+  logoutSession,
+  removeServerCartItem,
+  syncFirebaseSession,
+  syncServerCart,
   syncWishlistToggleFirestore,
+  updateServerCartItem,
 } from './services/marketplaceService';
 import {
+  AuthenticatedUser,
   CartBagItem,
   CategoryRecord,
   CollectionRecord,
@@ -85,8 +94,8 @@ export default function App() {
   );
   const [quickViewProduct, setQuickViewProduct] = useState<MarketplaceProduct | null>(null);
 
-  // Auth State
-  const [currentUser, setCurrentUser] = useState<User | null>(null);
+  // Auth State (PostgreSQL session or Firebase Google Auth)
+  const [currentUser, setCurrentUser] = useState<AuthenticatedUser | null>(null);
   const [isAdmin, setIsAdmin] = useState<boolean>(false);
 
   // Sizing Modal State (preserving all existing interactive sizing capabilities)
@@ -147,29 +156,76 @@ export default function App() {
     void refreshCatalog();
   }, [refreshCatalog]);
 
-  useEffect(() => {
-    const unsub = onAuthStateChanged(auth, async (user) => {
-      setCurrentUser(user);
-      if (user && user.emailVerified) {
-        const isBootAdmin =
-          (user.email || '').toLowerCase() === BOOTSTRAPPED_ADMIN_EMAIL.toLowerCase();
-        const hasAdminDoc = isBootAdmin ? true : await checkUserAdminDoc(user.uid);
-        setIsAdmin(isBootAdmin || hasAdminDoc);
-
-        try {
-          const remoteWish = await fetchUserWishlistIds(user.uid);
-          if (remoteWish.length > 0) {
-            setWishlistIds((prev) => Array.from(new Set([...prev, ...remoteWish])));
-          }
-        } catch {
-          // non-fatal
+  const hydrateAuthenticatedUserData = useCallback(
+    async (user: AuthenticatedUser) => {
+      try {
+        const [remoteWish, syncedCart] = await Promise.all([
+          fetchUserWishlistIds(user.uid).catch(() => []),
+          syncServerCart(readStoredJson(STORAGE_BAG_KEY, [])).catch(() => null),
+        ]);
+        if (remoteWish.length > 0) {
+          setWishlistIds((prev) => Array.from(new Set([...prev, ...remoteWish])));
         }
+        if (syncedCart && syncedCart.items.length > 0) {
+          setBagItems(syncedCart.items);
+        }
+      } catch {
+        // non-fatal hydration
+      }
+    },
+    []
+  );
+
+  // Restore server session (e.g. Remember-Me HttpOnly cookie) and guest cart on mount
+  useEffect(() => {
+    void fetchCurrentSessionUser().then((session) => {
+      if (session) {
+        setCurrentUser(session.user);
+        setIsAdmin(session.isAdmin);
+        void hydrateAuthenticatedUserData(session.user);
       } else {
-        setIsAdmin(false);
+        void fetchServerCart()
+          .then((serverCart) => {
+            if (serverCart.items.length > 0) {
+              setBagItems(serverCart.items);
+            }
+          })
+          .catch(() => {});
+      }
+    });
+  }, [hydrateAuthenticatedUserData]);
+
+  // Listen to Firebase Google Auth state changes and sync into PostgreSQL
+  useEffect(() => {
+    const unsub = onAuthStateChanged(auth, async (fbUser) => {
+      if (!fbUser) return;
+      const synced = await syncFirebaseSession().catch(() => null);
+      if (synced) {
+        setCurrentUser(synced.user);
+        setIsAdmin(synced.isAdmin);
+        void hydrateAuthenticatedUserData(synced.user);
+      } else {
+        setCurrentUser({
+          uid: fbUser.uid,
+          displayName: fbUser.displayName,
+          email: fbUser.email,
+          emailVerified: fbUser.emailVerified,
+          role: 'customer',
+          authSource: 'firebase',
+        });
       }
     });
     return unsub;
-  }, []);
+  }, [hydrateAuthenticatedUserData]);
+
+  const handleSignOut = async () => {
+    await logoutSession();
+    if (auth.currentUser) {
+      await signOut(auth).catch(() => {});
+    }
+    setCurrentUser(null);
+    setIsAdmin(false);
+  };
 
   const handleOpenSizeGuide = (category?: JewelryCategory, targetProductId?: string) => {
     setModalInitialCategory(category ?? 'ring');
@@ -250,6 +306,19 @@ export default function App() {
         },
       ];
     });
+
+    void addServerCartItem({
+      productId: product.id,
+      variant: resolvedVariant,
+      sizeSummary: resolvedSize,
+      quantity,
+    })
+      .then((serverCart) => {
+        if (serverCart.items.length > 0) {
+          setBagItems(serverCart.items);
+        }
+      })
+      .catch(() => {});
   };
 
   const handleUpdateBagQuantity = (
@@ -257,6 +326,11 @@ export default function App() {
     sizeSummary: string,
     delta: number
   ) => {
+    const target = bagItems.find(
+      (item) => item.productId === productId && item.sizeSummary === sizeSummary
+    );
+    const nextQty = target ? target.quantity + delta : 0;
+
     setBagItems((prev) =>
       prev
         .map((item) =>
@@ -266,14 +340,33 @@ export default function App() {
         )
         .filter((item) => item.quantity > 0)
     );
+
+    if (target?.itemId) {
+      void updateServerCartItem(target.itemId, nextQty)
+        .then((serverCart) => setBagItems(serverCart.items))
+        .catch(() => {});
+    }
   };
 
   const handleRemoveBagItem = (productId: string, sizeSummary: string) => {
+    const target = bagItems.find(
+      (item) => item.productId === productId && item.sizeSummary === sizeSummary
+    );
     setBagItems((prev) =>
       prev.filter(
         (item) => !(item.productId === productId && item.sizeSummary === sizeSummary)
       )
     );
+    if (target?.itemId) {
+      void removeServerCartItem(target.itemId)
+        .then((serverCart) => setBagItems(serverCart.items))
+        .catch(() => {});
+    }
+  };
+
+  const handleClearBag = () => {
+    setBagItems([]);
+    void clearServerCart().catch(() => {});
   };
 
   const handleViewProduct = (product: MarketplaceProduct) => {
@@ -439,6 +532,11 @@ export default function App() {
           <AuthPage
             locale={locale}
             currentUser={currentUser}
+            onAuthUpdated={(user, adminFlag) => {
+              setCurrentUser(user);
+              setIsAdmin(adminFlag);
+              void hydrateAuthenticatedUserData(user);
+            }}
             onSuccessNavigate={() => setActiveRoute('dashboard')}
           />
         )}
@@ -459,9 +557,11 @@ export default function App() {
             }
             onUpdateQuantity={handleUpdateBagQuantity}
             onRemoveItem={handleRemoveBagItem}
-            onClearBag={() => setBagItems([])}
+            onClearBag={handleClearBag}
             onNavigate={setActiveRoute}
-            onOrderCreated={() => {}}
+            onOrderCreated={() => {
+              void refreshCatalog();
+            }}
           />
         )}
 
@@ -475,6 +575,8 @@ export default function App() {
             onToggleWishlist={handleToggleWishlist}
             onViewProduct={handleViewProduct}
             onNavigate={setActiveRoute}
+            onSignOut={handleSignOut}
+            onUserUpdated={(updatedUser) => setCurrentUser(updatedUser)}
           />
         )}
 
@@ -536,7 +638,7 @@ export default function App() {
         onClose={() => setIsBagOpen(false)}
         onUpdateQuantity={handleUpdateBagQuantity}
         onRemoveItem={handleRemoveBagItem}
-        onClearBag={() => setBagItems([])}
+        onClearBag={handleClearBag}
         onCheckout={() => {
           setActiveRoute('checkout');
           window.scrollTo({ top: 0, behavior: 'smooth' });

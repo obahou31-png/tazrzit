@@ -22,6 +22,8 @@ import {
   deleteCategoryAdmin,
   deleteCouponAdmin,
   deleteProductAdmin,
+  fetchAdminDashboard,
+  fetchAdminProducts,
   fetchAllCustomersAdmin,
   fetchAllOrdersAdmin,
   fetchAllReviewsAdmin,
@@ -31,10 +33,14 @@ import {
   saveCouponAdmin,
   saveProductAdmin,
   seedCuratedCatalogToFirestore,
+  setProductStatusAdmin,
+  updateCustomerStatusAdmin,
+  updateInventoryAdmin,
   updateOrderAdmin,
   uploadAdminMedia,
 } from '../services/marketplaceService';
 import {
+  AdminDashboardData,
   CategoryRecord,
   CollectionRecord,
   CouponRecord,
@@ -120,6 +126,8 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
   const mt = MARKETPLACE_TRANSLATIONS[locale];
   const [tab, setTab] = useState<AdminTab>('overview');
   const [orders, setOrders] = useState<OrderRecord[]>([]);
+  const [adminProducts, setAdminProducts] = useState<MarketplaceProduct[]>(products);
+  const [dashboardData, setDashboardData] = useState<AdminDashboardData | null>(null);
   const [customers, setCustomers] = useState<UserProfile[]>([]);
   const [coupons, setCoupons] = useState<CouponRecord[]>([]);
   const [reviews, setReviews] = useState<ProductReview[]>([]);
@@ -145,14 +153,22 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
   const [couponMin, setCouponMin] = useState(1500);
   const [couponDesc, setCouponDesc] = useState('');
 
+  useEffect(() => {
+    setAdminProducts(products);
+  }, [products]);
+
   const loadAdminRecords = async () => {
     try {
-      const [ord, cust, coup, rev] = await Promise.all([
+      const [dash, admProds, ord, cust, coup, rev] = await Promise.all([
+        fetchAdminDashboard().catch(() => null),
+        fetchAdminProducts().catch(() => products),
         fetchAllOrdersAdmin().catch(() => []),
         fetchAllCustomersAdmin().catch(() => []),
         fetchCouponsAdmin().catch(() => []),
         fetchAllReviewsAdmin().catch(() => []),
       ]);
+      if (dash) setDashboardData(dash);
+      setAdminProducts(admProds);
       setOrders(ord);
       setCustomers(cust);
       setCoupons(coup);
@@ -196,7 +212,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
       await seedCuratedCatalogToFirestore(adminUid);
       await onRefreshCatalog();
       await loadAdminRecords();
-      setStatusMessage('Curated TAZRZIT catalog published to Firestore.');
+      setStatusMessage('Curated TAZRZIT catalog published to PostgreSQL database.');
     } catch (err) {
       setErrorMessage(err instanceof Error ? err.message : 'Seed sync failed.');
     } finally {
@@ -237,6 +253,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
     try {
       await saveProductAdmin(editingProduct, isNewProduct);
       await onRefreshCatalog();
+      await loadAdminRecords();
       setStatusMessage(`Saved product ${editingProduct.sku}`);
       setEditingProduct(emptyProductTemplate());
       setIsNewProduct(true);
@@ -315,26 +332,53 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
             <div className="border border-[#2D3138] bg-[#131518] p-5">
               <p className="text-xs text-[#A7ADB7]">Gross Marketplace Revenue</p>
               <p className="font-data mt-2 text-2xl font-semibold text-[#DFC080]">
-                {formatMad(totalRevenueMad, locale)}
+                {formatMad(dashboardData?.stats.grossRevenueMad ?? totalRevenueMad, locale)}
               </p>
             </div>
             <div className="border border-[#2D3138] bg-[#131518] p-5">
               <p className="text-xs text-[#A7ADB7]">Total Orders</p>
-              <p className="font-data mt-2 text-2xl font-semibold text-[#F5F0E8]">{orders.length}</p>
+              <p className="font-data mt-2 text-2xl font-semibold text-[#F5F0E8]">
+                {dashboardData?.stats.totalOrders ?? orders.length}
+              </p>
             </div>
             <div className="border border-[#2D3138] bg-[#131518] p-5">
               <p className="text-xs text-[#A7ADB7]">Pending Confirmation</p>
               <p className="font-data mt-2 text-2xl font-semibold text-[#D9C8AD]">
-                {pendingOrdersCount}
+                {dashboardData?.stats.pendingOrders ?? pendingOrdersCount}
               </p>
             </div>
             <div className="border border-[#2D3138] bg-[#131518] p-5">
-              <p className="text-xs text-[#A7ADB7]">Active Products / Customers</p>
+              <p className="text-xs text-[#A7ADB7]">Published Pieces / Customers</p>
               <p className="font-data mt-2 text-2xl font-semibold text-[#F5F0E8]">
-                {products.length} / {customers.length}
+                {dashboardData?.stats.publishedProducts ?? adminProducts.length} /{' '}
+                {dashboardData?.stats.totalCustomers ?? customers.length}
               </p>
             </div>
           </div>
+
+          {dashboardData && dashboardData.recentLogs.length > 0 && (
+            <div className="border border-[#2D3138] bg-[#131518] p-6">
+              <h2 className="font-display text-xl font-semibold text-[#F5F0E8]">
+                Recent Admin Audit Logs
+              </h2>
+              <div className="mt-4 space-y-2 text-xs">
+                {dashboardData.recentLogs.slice(0, 10).map((log) => (
+                  <div
+                    key={log.id}
+                    className="flex flex-wrap items-center justify-between gap-2 border border-[#2D3138] bg-[#0B0C0E] px-3 py-2"
+                  >
+                    <div>
+                      <span className="font-data text-[#DFC080]">{log.action}</span>
+                      <span className="ms-2 text-[#C2C8D0]">
+                        {log.targetType} ({log.targetId})
+                      </span>
+                    </div>
+                    <span className="font-data text-[#8E95A0]">{log.adminEmail}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </section>
       )}
 
@@ -675,53 +719,72 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
 
           {/* Existing Product Catalog List */}
           <div className="space-y-3 lg:col-span-6">
-            {products.map((prod) => (
-              <div
-                key={prod.id}
-                className="flex items-center justify-between gap-3 border border-[#2D3138] bg-[#131518] p-3"
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <img
-                    src={prod.images[0]}
-                    alt=""
-                    referrerPolicy="no-referrer"
-                    className="h-14 w-14 shrink-0 border border-[#2D3138] object-cover"
-                  />
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold text-[#F5F0E8]">
-                      {prod.title[locale]}
-                    </p>
-                    <p className="font-data text-[11px] text-[#A7ADB7]">
-                      {prod.sku} · {formatMad(prod.priceMad, locale)} · Stock {prod.stockQuantity}
-                      {prod.model3dUrl ? ' · 3D' : ''}
-                      {prod.videoUrl ? ' · Video' : ''}
-                    </p>
+            {adminProducts.map((prod) => {
+              const isPublished = !prod.status || prod.status === 'published';
+              return (
+                <div
+                  key={prod.id}
+                  className="flex items-center justify-between gap-3 border border-[#2D3138] bg-[#131518] p-3"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <img
+                      src={prod.images[0]}
+                      alt=""
+                      referrerPolicy="no-referrer"
+                      className="h-14 w-14 shrink-0 border border-[#2D3138] object-cover"
+                    />
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-semibold text-[#F5F0E8]">
+                        {prod.title[locale]}
+                      </p>
+                      <p className="font-data text-[11px] text-[#A7ADB7]">
+                        {prod.sku} · {formatMad(prod.priceMad, locale)} · Stock {prod.stockQuantity} ·{' '}
+                        <span className={isPublished ? 'text-[#DFC080]' : 'text-[#E07A7A]'}>
+                          {prod.status || 'published'}
+                        </span>
+                        {prod.model3dUrl ? ' · 3D' : ''}
+                        {prod.videoUrl ? ' · Video' : ''}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex shrink-0 gap-2">
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        const nextStatus = isPublished ? 'draft' : 'published';
+                        await setProductStatusAdmin(prod.id, nextStatus);
+                        await onRefreshCatalog();
+                        await loadAdminRecords();
+                      }}
+                      className="cursor-pointer border border-[#2D3138] bg-[#1B1D22] px-2 py-1 text-[11px] text-[#DFC080]"
+                    >
+                      {isPublished ? 'Unpublish' : 'Publish'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditingProduct(prod);
+                        setIsNewProduct(false);
+                      }}
+                      className="cursor-pointer border border-[#2D3138] bg-[#1B1D22] p-2 text-[#DFC080]"
+                    >
+                      <Edit3 className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        await deleteProductAdmin(prod.id);
+                        await onRefreshCatalog();
+                        await loadAdminRecords();
+                      }}
+                      className="cursor-pointer border border-[#2D3138] bg-[#1B1D22] p-2 text-[#E07A7A]"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
                   </div>
                 </div>
-                <div className="flex shrink-0 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setEditingProduct(prod);
-                      setIsNewProduct(false);
-                    }}
-                    className="cursor-pointer border border-[#2D3138] bg-[#1B1D22] p-2 text-[#DFC080]"
-                  >
-                    <Edit3 className="h-3.5 w-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={async () => {
-                      await deleteProductAdmin(prod.id);
-                      await onRefreshCatalog();
-                    }}
-                    className="cursor-pointer border border-[#2D3138] bg-[#1B1D22] p-2 text-[#E07A7A]"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </section>
       )}
@@ -832,7 +895,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
                 </tr>
               </thead>
               <tbody>
-                {products.map((p) => (
+                {adminProducts.map((p) => (
                   <tr key={p.id} className="border-b border-[#2D3138]/60">
                     <td className="font-data py-3 text-[#DFC080]">{p.sku}</td>
                     <td className="py-3 text-[#F5F0E8]">{p.title[locale]}</td>
@@ -842,11 +905,9 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
                       <button
                         type="button"
                         onClick={async () => {
-                          await saveProductAdmin(
-                            { ...p, stockQuantity: p.stockQuantity + 5, inStock: true },
-                            false
-                          );
+                          await updateInventoryAdmin(p.id, p.stockQuantity + 5);
                           await onRefreshCatalog();
+                          await loadAdminRecords();
                         }}
                         className="cursor-pointer border border-[#C9A661] px-2.5 py-1 text-[11px] text-[#DFC080]"
                       >
@@ -964,18 +1025,45 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
             {mt.adminTabCustomers}
           </h2>
           <div className="mt-4 space-y-2">
-            {customers.map((c) => (
-              <div
-                key={c.uid}
-                className="flex flex-wrap items-center justify-between border border-[#2D3138] bg-[#0B0C0E] p-3 text-xs"
-              >
-                <div>
-                  <span className="font-semibold text-[#F5F0E8]">{c.fullName || 'Collector'}</span>
-                  <span className="ms-3 font-data text-[#A7ADB7]">{c.email}</span>
+            {customers.map((c) => {
+              const isSuspended = c.accountStatus === 'suspended';
+              return (
+                <div
+                  key={c.uid}
+                  className="flex flex-wrap items-center justify-between gap-3 border border-[#2D3138] bg-[#0B0C0E] p-3 text-xs"
+                >
+                  <div>
+                    <span className="font-semibold text-[#F5F0E8]">{c.fullName || 'Collector'}</span>
+                    <span className="ms-3 font-data text-[#A7ADB7]">{c.email}</span>
+                    <span className="ms-3 font-data text-[11px] text-[#8E95A0]">
+                      {c.emailVerified ? 'Verified' : 'Unverified'} · {c.accountStatus || 'active'}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <span className="font-data text-[#DFC080]">{c.role}</span>
+                    {c.uid !== adminUid && (
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          const nextStatus = isSuspended ? 'active' : 'suspended';
+                          const updated = await updateCustomerStatusAdmin(c.uid, nextStatus);
+                          setCustomers((prev) =>
+                            prev.map((row) => (row.uid === c.uid ? updated : row))
+                          );
+                        }}
+                        className={`cursor-pointer border px-2.5 py-1 text-[11px] ${
+                          isSuspended
+                            ? 'border-[#C9A661] text-[#DFC080]'
+                            : 'border-[#E07A7A]/60 text-[#E07A7A]'
+                        }`}
+                      >
+                        {isSuspended ? 'Activate' : 'Suspend'}
+                      </button>
+                    )}
+                  </div>
                 </div>
-                <span className="font-data text-[#DFC080]">{c.role}</span>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </section>
       )}

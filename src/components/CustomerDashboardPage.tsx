@@ -1,11 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import {
-  sendEmailVerification,
-  sendPasswordResetEmail,
-  signOut,
-  updatePassword,
-  User,
-} from 'firebase/auth';
+import { sendEmailVerification } from 'firebase/auth';
 import {
   Check,
   Heart,
@@ -25,14 +19,20 @@ import { formatMad } from '../data/sizingData';
 import { auth } from '../firebase';
 import {
   cancelOrderByOwner,
+  changePasswordServer,
   deleteUserAddress,
   fetchUserAddresses,
+  fetchUserNotifications,
   fetchUserOrders,
+  forgotPasswordServer,
+  lookupOrderTracking,
+  resendVerificationServer,
   saveUserAddress,
   syncVerifiedUserProfile,
   updateUserProfile,
 } from '../services/marketplaceService';
 import {
+  AuthenticatedUser,
   MarketplaceProduct,
   OrderRecord,
   OrderStatus,
@@ -45,12 +45,14 @@ import { Locale } from '../types/sizing';
 interface CustomerDashboardPageProps {
   locale: Locale;
   onChangeLocale: (locale: Locale) => void;
-  currentUser: User | null;
+  currentUser: AuthenticatedUser | null;
   products: MarketplaceProduct[];
   wishlistIds: string[];
   onToggleWishlist: (productId: string) => void;
   onViewProduct: (product: MarketplaceProduct) => void;
   onNavigate: (route: PageRoute) => void;
+  onSignOut: () => Promise<void>;
+  onUserUpdated?: (user: AuthenticatedUser) => void;
 }
 
 type DashboardTab =
@@ -78,6 +80,8 @@ export const CustomerDashboardPage: React.FC<CustomerDashboardPageProps> = ({
   onToggleWishlist,
   onViewProduct,
   onNavigate,
+  onSignOut,
+  onUserUpdated,
 }) => {
   const mt = MARKETPLACE_TRANSLATIONS[locale];
   const [tab, setTab] = useState<DashboardTab>('profile');
@@ -90,6 +94,7 @@ export const CustomerDashboardPage: React.FC<CustomerDashboardPageProps> = ({
   const [orders, setOrders] = useState<OrderRecord[]>([]);
   const [trackingQuery, setTrackingQuery] = useState('');
   const [trackedOrder, setTrackedOrder] = useState<OrderRecord | null>(null);
+  const [trackingErr, setTrackingErr] = useState('');
 
   const [addresses, setAddresses] = useState<UserAddress[]>([]);
   const [addrLabel, setAddrLabel] = useState('Home');
@@ -98,12 +103,18 @@ export const CustomerDashboardPage: React.FC<CustomerDashboardPageProps> = ({
   const [addrCity, setAddrCity] = useState('Casablanca');
   const [addrLine, setAddrLine] = useState('');
 
+  const [notifications, setNotifications] = useState<
+    Array<{ id: number; type: string; title: string; message: string; isRead: boolean; createdAt: string }>
+  >([]);
+
+  const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
+  const [confirmNewPassword, setConfirmNewPassword] = useState('');
   const [securityMsg, setSecurityMsg] = useState('');
   const [securityErr, setSecurityErr] = useState('');
 
   useEffect(() => {
-    if (!currentUser || !currentUser.emailVerified) return;
+    if (!currentUser) return;
     let active = true;
 
     void syncVerifiedUserProfile({
@@ -111,25 +122,37 @@ export const CustomerDashboardPage: React.FC<CustomerDashboardPageProps> = ({
       email: currentUser.email || '',
       fullName: currentUser.displayName || '',
       locale,
-    }).then((prof) => {
-      if (!active) return;
-      setProfile(prof);
-      setFullName(prof.fullName);
-      setPhone(prof.phone);
-      setNewsletterOptIn(prof.newsletterOptIn);
-    });
+    })
+      .then((prof) => {
+        if (!active) return;
+        setProfile(prof);
+        setFullName(prof.fullName);
+        setPhone(prof.phone);
+        setNewsletterOptIn(prof.newsletterOptIn);
+      })
+      .catch(() => {});
 
-    void fetchUserOrders(currentUser.uid).then((list) => {
-      if (!active) return;
-      setOrders(list);
-      if (list.length > 0 && !trackedOrder) {
-        setTrackedOrder(list[0]);
-      }
-    });
+    void fetchUserOrders(currentUser.uid)
+      .then((list) => {
+        if (!active) return;
+        setOrders(list);
+        if (list.length > 0 && !trackedOrder) {
+          setTrackedOrder(list[0]);
+        }
+      })
+      .catch(() => {});
 
-    void fetchUserAddresses(currentUser.uid).then((list) => {
-      if (active) setAddresses(list);
-    });
+    void fetchUserAddresses(currentUser.uid)
+      .then((list) => {
+        if (active) setAddresses(list);
+      })
+      .catch(() => {});
+
+    void fetchUserNotifications()
+      .then((list) => {
+        if (active) setNotifications(list);
+      })
+      .catch(() => {});
 
     return () => {
       active = false;
@@ -155,12 +178,19 @@ export const CustomerDashboardPage: React.FC<CustomerDashboardPageProps> = ({
 
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!currentUser.emailVerified) return;
-    await updateUserProfile(currentUser.uid, {
+    const updated = await updateUserProfile(currentUser.uid, {
       fullName,
       phone,
       preferredLocale: locale,
       newsletterOptIn,
+    });
+    setProfile(updated);
+    onUserUpdated?.({
+      ...currentUser,
+      displayName: updated.fullName,
+      phone: updated.phone,
+      preferredLocale: updated.preferredLocale,
+      newsletterOptIn: updated.newsletterOptIn,
     });
     setProfileSaved(true);
     window.setTimeout(() => setProfileSaved(false), 2000);
@@ -168,7 +198,6 @@ export const CustomerDashboardPage: React.FC<CustomerDashboardPageProps> = ({
 
   const handleAddAddress = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!currentUser.emailVerified) return;
     const id = `addr_${Date.now()}`;
     await saveUserAddress(currentUser.uid, {
       id,
@@ -194,26 +223,49 @@ export const CustomerDashboardPage: React.FC<CustomerDashboardPageProps> = ({
     );
   };
 
-  const handleTrackLookup = (e: React.FormEvent) => {
+  const handleTrackLookup = async (e: React.FormEvent) => {
     e.preventDefault();
-    const q = trackingQuery.trim().toUpperCase();
-    const match = orders.find((o) => o.orderNumber.toUpperCase() === q || o.id.toUpperCase() === q);
-    if (match) setTrackedOrder(match);
+    setTrackingErr('');
+    const q = trackingQuery.trim();
+    if (!q) return;
+    const localMatch = orders.find(
+      (o) => o.orderNumber.toUpperCase() === q.toUpperCase() || o.id.toUpperCase() === q.toUpperCase()
+    );
+    if (localMatch) {
+      setTrackedOrder(localMatch);
+      return;
+    }
+    try {
+      const remoteOrder = await lookupOrderTracking(q);
+      setTrackedOrder(remoteOrder);
+    } catch (err) {
+      setTrackingErr(err instanceof Error ? err.message : 'Order not found.');
+    }
   };
 
   const handlePasswordChange = async (e: React.FormEvent) => {
     e.preventDefault();
     setSecurityMsg('');
     setSecurityErr('');
+    if (newPassword !== confirmNewPassword) {
+      setSecurityErr('New password and confirmation do not match.');
+      return;
+    }
     try {
-      await updatePassword(currentUser, newPassword);
+      await changePasswordServer({
+        currentPassword,
+        newPassword,
+        passwordConfirmation: confirmNewPassword,
+      });
+      setCurrentPassword('');
       setNewPassword('');
-      setSecurityMsg('Password updated.');
+      setConfirmNewPassword('');
+      setSecurityMsg('Password updated successfully.');
     } catch (err) {
       setSecurityErr(
         err instanceof Error
           ? err.message
-          : 'Recent login required. You can also send a password reset email below.'
+          : 'Unable to update password. You can also request a password reset link below.'
       );
     }
   };
@@ -242,7 +294,7 @@ export const CustomerDashboardPage: React.FC<CustomerDashboardPageProps> = ({
         <button
           type="button"
           onClick={async () => {
-            await signOut(auth);
+            await onSignOut();
             onNavigate('shop');
           }}
           className="inline-flex cursor-pointer items-center gap-2 border border-[#2D3138] bg-[#131518] px-4 py-2 text-xs font-medium text-[#F5F0E8] hover:border-[#C9A661]"
@@ -397,6 +449,7 @@ export const CustomerDashboardPage: React.FC<CustomerDashboardPageProps> = ({
                   {mt.trackingLookupBtn}
                 </button>
               </form>
+              {trackingErr && <p className="text-xs text-[#E07A7A]">{trackingErr}</p>}
 
               {trackedOrder ? (
                 <div className="border border-[#2D3138] bg-[#0B0C0E] p-5">
@@ -595,6 +648,19 @@ export const CustomerDashboardPage: React.FC<CustomerDashboardPageProps> = ({
                 />
                 <span>Receive private TAZRZIT collection releases</span>
               </label>
+              {notifications.length > 0 && (
+                <div className="border-t border-[#2D3138] pt-4 space-y-2">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-[#DFC080]">
+                    Atelier Notifications
+                  </p>
+                  {notifications.slice(0, 5).map((n) => (
+                    <div key={n.id} className="border border-[#2D3138] bg-[#0B0C0E] p-3 text-xs">
+                      <p className="font-semibold text-[#F5F0E8]">{n.title}</p>
+                      <p className="mt-0.5 text-[#A7ADB7]">{n.message}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           )}
 
@@ -611,7 +677,13 @@ export const CustomerDashboardPage: React.FC<CustomerDashboardPageProps> = ({
                 {!currentUser.emailVerified && (
                   <button
                     type="button"
-                    onClick={() => void sendEmailVerification(currentUser)}
+                    onClick={async () => {
+                      if (auth.currentUser) {
+                        await sendEmailVerification(auth.currentUser);
+                      }
+                      const msg = await resendVerificationServer();
+                      setSecurityMsg(msg);
+                    }}
                     className="mt-2 cursor-pointer text-[#DFC080] underline"
                   >
                     {mt.resendVerificationBtn}
@@ -620,14 +692,30 @@ export const CustomerDashboardPage: React.FC<CustomerDashboardPageProps> = ({
               </div>
 
               <form onSubmit={handlePasswordChange} className="space-y-3">
-                <label className="block text-xs text-[#C2C8D0]">Update Password (Email Accounts)</label>
+                <label className="block text-xs text-[#C2C8D0]">Update Password</label>
+                <input
+                  type="password"
+                  placeholder="Current password (if set)"
+                  value={currentPassword}
+                  onChange={(e) => setCurrentPassword(e.target.value)}
+                  className="w-full border border-[#2D3138] bg-[#0B0C0E] px-3 py-2 text-xs text-[#F5F0E8]"
+                />
                 <input
                   type="password"
                   required
-                  minLength={6}
-                  placeholder="New password (min 6 chars)"
+                  minLength={8}
+                  placeholder="New password (min 8 chars)"
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
+                  className="w-full border border-[#2D3138] bg-[#0B0C0E] px-3 py-2 text-xs text-[#F5F0E8]"
+                />
+                <input
+                  type="password"
+                  required
+                  minLength={8}
+                  placeholder={mt.confirmPasswordLabel}
+                  value={confirmNewPassword}
+                  onChange={(e) => setConfirmNewPassword(e.target.value)}
                   className="w-full border border-[#2D3138] bg-[#0B0C0E] px-3 py-2 text-xs text-[#F5F0E8]"
                 />
                 {securityMsg && <p className="text-xs text-[#DFC080]">{securityMsg}</p>}
@@ -644,8 +732,8 @@ export const CustomerDashboardPage: React.FC<CustomerDashboardPageProps> = ({
                     type="button"
                     onClick={async () => {
                       if (!currentUser.email) return;
-                      await sendPasswordResetEmail(auth, currentUser.email);
-                      setSecurityMsg(mt.resetEmailSent);
+                      const msg = await forgotPasswordServer(currentUser.email);
+                      setSecurityMsg(msg || mt.resetEmailSent);
                     }}
                     className="cursor-pointer border border-[#2D3138] bg-[#1B1D22] px-4 py-2 text-xs text-[#F5F0E8]"
                   >

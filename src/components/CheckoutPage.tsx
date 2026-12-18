@@ -15,6 +15,7 @@ import {
   createOrder,
   fetchPaymentGatewayConfig,
   fetchUserAddresses,
+  quoteShippingServer,
   validateCouponCode,
 } from '../services/marketplaceService';
 import {
@@ -72,6 +73,11 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
     gatewayProvider: null,
   });
 
+  const [shippingQuoteCostMad, setShippingQuoteCostMad] = useState<number | null>(null);
+  const [idempotencyKey, setIdempotencyKey] = useState<string>(
+    () => `idem_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`
+  );
+
   const [couponInput, setCouponInput] = useState('');
   const [appliedCoupon, setAppliedCoupon] = useState<CouponRecord | null>(null);
   const [couponError, setCouponError] = useState('');
@@ -104,6 +110,20 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
 
   const subtotalMad = items.reduce((sum, item) => sum + item.priceMad * item.quantity, 0);
 
+  useEffect(() => {
+    let active = true;
+    void quoteShippingServer(shippingMethod, subtotalMad)
+      .then((q) => {
+        if (active) setShippingQuoteCostMad(q.shippingCostMad);
+      })
+      .catch(() => {
+        if (active) setShippingQuoteCostMad(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [shippingMethod, subtotalMad]);
+
   let discountMad = 0;
   if (appliedCoupon && subtotalMad >= appliedCoupon.minOrderMad) {
     discountMad =
@@ -115,12 +135,17 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
   const baseShippingCost = mt.shippingMethods[shippingMethod].costMad;
   const freeMoroccoShipping =
     shippingMethod === 'standard_morocco' && subtotalMad >= 3000;
-  const shippingCostMad = freeMoroccoShipping ? 0 : baseShippingCost;
+  const shippingCostMad =
+    shippingQuoteCostMad !== null
+      ? shippingQuoteCostMad
+      : freeMoroccoShipping
+        ? 0
+        : baseShippingCost;
   const totalMad = Math.max(0, subtotalMad - discountMad + shippingCostMad);
 
   const handleApplyCoupon = async () => {
     setCouponError('');
-    const found = await validateCouponCode(couponInput);
+    const found = await validateCouponCode(couponInput, subtotalMad);
     if (!found) {
       setCouponError('Invalid or inactive coupon code.');
       return;
@@ -147,43 +172,47 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
         : 'gateway_unconfigured_pending';
 
     try {
-      const created = await createOrder({
-        userId: currentUser.uid,
-        customerName,
-        customerEmail,
-        customerPhone,
-        city,
-        addressLine,
-        deliveryInstructions,
-        shippingMethod,
-        shippingCostMad,
-        paymentMethod,
-        paymentStatus,
-        couponCode: appliedCoupon?.code || '',
-        discountMad,
-        subtotalMad,
-        totalMad,
-        status: 'pending_confirmation',
-        carrierName:
-          shippingMethod === 'international_dhl'
-            ? 'DHL Express'
-            : shippingMethod === 'express_casablanca_rabat'
-              ? 'TAZRZIT Concierge Courier'
-              : 'Amana Morocco',
-        items: items.map((item) => ({
-          productId: item.productId,
-          sku: item.sku,
-          title: item.title,
-          unitPriceMad: item.priceMad,
-          quantity: item.quantity,
-          sizeSummary: item.sizeSummary,
-          variant: item.variant,
-          imagePath: item.imagePath,
-        })),
-      });
+      const created = await createOrder(
+        {
+          userId: currentUser.uid,
+          customerName,
+          customerEmail,
+          customerPhone,
+          city,
+          addressLine,
+          deliveryInstructions,
+          shippingMethod,
+          shippingCostMad,
+          paymentMethod,
+          paymentStatus,
+          couponCode: appliedCoupon?.code || '',
+          discountMad,
+          subtotalMad,
+          totalMad,
+          status: 'pending_confirmation',
+          carrierName:
+            shippingMethod === 'international_dhl'
+              ? 'DHL Express'
+              : shippingMethod === 'express_casablanca_rabat'
+                ? 'TAZRZIT Concierge Courier'
+                : 'Amana Morocco',
+          items: items.map((item) => ({
+            productId: item.productId,
+            sku: item.sku,
+            title: item.title,
+            unitPriceMad: item.priceMad,
+            quantity: item.quantity,
+            sizeSummary: item.sizeSummary,
+            variant: item.variant,
+            imagePath: item.imagePath,
+          })),
+        },
+        idempotencyKey
+      );
       setConfirmedOrder(created);
       onOrderCreated(created);
       onClearBag();
+      setIdempotencyKey(`idem_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`);
     } catch (err) {
       setOrderError(err instanceof Error ? err.message : 'Unable to register order.');
     } finally {

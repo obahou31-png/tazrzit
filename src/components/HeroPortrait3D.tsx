@@ -379,7 +379,6 @@ export const HeroPortrait3D: React.FC<HeroPortrait3DProps> = ({
       bevelSegments: 3,
     });
     goldFrameGeo.center();
-    goldFrameGeo.computeTangents();
     const goldMat = new THREE.MeshPhysicalMaterial({
       color: 0xc9a661,
       metalness: 0.92,

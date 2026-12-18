@@ -1,184 +1,39 @@
-import crypto from 'crypto';
+import express, { type Request, type Response } from 'express';
 import dotenv from 'dotenv';
-import express, { type NextFunction, type Request, type Response } from 'express';
-import { getApp, getApps, initializeApp } from 'firebase-admin/app';
-import { getAuth } from 'firebase-admin/auth';
-import fs from 'fs';
-import multer from 'multer';
 import path from 'path';
+import { db } from './src/db/index.ts';
+import { ensureDatabaseSeeded } from './src/db/seed.ts';
+import { conciergeInquiries, newsletterSubscribers, websiteSettings } from './src/db/schema.ts';
+import { attachAuthOptional, createNotification, requireAdmin, type AuthRequest } from './src/server/middleware.ts';
+import { authRouter } from './src/server/routes/authRoutes.ts';
+import { catalogRouter } from './src/server/routes/catalogRoutes.ts';
+import { cartRouter } from './src/server/routes/cartRoutes.ts';
+import { orderRouter } from './src/server/routes/orderRoutes.ts';
+import { adminRouter, handleAdminUpload, UPLOAD_DIR } from './src/server/routes/adminRoutes.ts';
+import {
+  createRateLimiter,
+  isValidEmail,
+  securityHeadersMiddleware,
+  strictCorsMiddleware,
+} from './src/server/security.ts';
 
 dotenv.config();
 
 const PORT = Number(process.env.PORT) || 3000;
 const ROOT_DIR = process.cwd();
-const UPLOAD_DIR = path.resolve(ROOT_DIR, 'uploads');
-const DATA_STORE_DIR = path.resolve(ROOT_DIR, 'data_store');
-const CONFIG_PATH = path.resolve(ROOT_DIR, 'firebase-applet-config.json');
 
-fs.mkdirSync(UPLOAD_DIR, { recursive: true });
-fs.mkdirSync(DATA_STORE_DIR, { recursive: true });
-
-interface FirebaseAppletConfig {
-  projectId?: string;
-  firestoreDatabaseId?: string;
-}
-
-let firebaseProjectId = '';
-if (fs.existsSync(CONFIG_PATH)) {
-  try {
-    const raw = fs.readFileSync(CONFIG_PATH, 'utf8');
-    const parsed = JSON.parse(raw) as FirebaseAppletConfig;
-    if (
-      parsed.projectId &&
-      parsed.projectId !== 'remixed-project-id' &&
-      parsed.projectId.trim().length > 0
-    ) {
-      firebaseProjectId = parsed.projectId.trim();
-    }
-  } catch (err) {
-    console.error('Failed to read firebase-applet-config.json:', err);
-  }
-}
-
-if (firebaseProjectId) {
-  const adminApp = getApps().length
-    ? getApp()
-    : initializeApp({ projectId: firebaseProjectId });
-  void adminApp;
-}
-
-const ADMIN_ALLOWLIST = new Set<string>(
-  ['obahou31@gmail.com', ...(process.env.ADMIN_EMAILS || '').split(',')]
-    .map((e) => e.trim().toLowerCase())
-    .filter(Boolean)
-);
-
-interface AuthenticatedRequest extends Request {
-  adminUser?: {
-    uid: string;
-    email: string;
-  };
-}
-
-async function requireVerifiedAdmin(
-  req: AuthenticatedRequest,
-  res: Response,
-  next: NextFunction
-): Promise<void> {
-  if (!firebaseProjectId) {
-    res.status(503).json({ error: 'Firebase project is not configured on the server.' });
-    return;
-  }
-
-  const authHeader = req.headers.authorization || '';
-  const match = authHeader.match(/^Bearer\s+(.+)$/i);
-  if (!match) {
-    res.status(401).json({ error: 'Missing Bearer authentication token.' });
-    return;
-  }
-
-  try {
-    const decoded = await getAuth().verifyIdToken(match[1]);
-    const email = (decoded.email || '').toLowerCase();
-    if (!decoded.email_verified) {
-      res.status(403).json({ error: 'Verified email required for admin upload.' });
-      return;
-    }
-    if (!email || !ADMIN_ALLOWLIST.has(email)) {
-      res.status(403).json({ error: 'Administrator privileges required.' });
-      return;
-    }
-    req.adminUser = { uid: decoded.uid, email };
-    next();
-  } catch {
-    res.status(401).json({ error: 'Invalid or expired authentication token.' });
-  }
-}
-
-const ALLOWED_EXTENSIONS = new Set([
-  '.jpg',
-  '.jpeg',
-  '.png',
-  '.webp',
-  '.mp4',
-  '.webm',
-  '.glb',
-  '.gltf',
-]);
-
-const ALLOWED_MIME_PREFIXES = [
-  'image/jpeg',
-  'image/png',
-  'image/webp',
-  'video/mp4',
-  'video/webm',
-  'model/gltf-binary',
-  'model/gltf+json',
-  'application/octet-stream',
-  'application/json',
-];
-
-const storage = multer.diskStorage({
-  destination: (_req, _file, cb) => {
-    cb(null, UPLOAD_DIR);
-  },
-  filename: (_req, file, cb) => {
-    const ext = path.extname(file.originalname).toLowerCase();
-    const safeExt = ALLOWED_EXTENSIONS.has(ext) ? ext : '.bin';
-    const mediaKind =
-      safeExt === '.glb' || safeExt === '.gltf'
-        ? 'model3d'
-        : safeExt === '.mp4' || safeExt === '.webm'
-          ? 'video'
-          : 'image';
-    const rand = crypto.randomBytes(8).toString('hex');
-    cb(null, `tazrzit_${mediaKind}_${Date.now()}_${rand}${safeExt}`);
-  },
+const inquiryLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  maxRequests: 15,
+  keyPrefix: 'inquiry',
 });
-
-const upload = multer({
-  storage,
-  limits: {
-    fileSize: 45 * 1024 * 1024, // 45 MB cap
-    files: 1,
-  },
-  fileFilter: (_req, file, cb) => {
-    const ext = path.extname(file.originalname).toLowerCase();
-    const mime = (file.mimetype || '').toLowerCase();
-    if (!ALLOWED_EXTENSIONS.has(ext)) {
-      cb(new Error('Unsupported file extension. Allowed: JPG, PNG, WEBP, MP4, WEBM, GLB, GLTF.'));
-      return;
-    }
-    if (mime && !ALLOWED_MIME_PREFIXES.some((prefix) => mime.startsWith(prefix))) {
-      cb(new Error('Unsupported file MIME type.'));
-      return;
-    }
-    cb(null, true);
-  },
-});
-
-function appendBoundedJsonRecord(filePath: string, record: Record<string, unknown>, maxRecords = 500) {
-  let records: Record<string, unknown>[] = [];
-  if (fs.existsSync(filePath)) {
-    try {
-      const parsed = JSON.parse(fs.readFileSync(filePath, 'utf8'));
-      if (Array.isArray(parsed)) {
-        records = parsed;
-      }
-    } catch {
-      records = [];
-    }
-  }
-  records.unshift(record);
-  if (records.length > maxRecords) {
-    records = records.slice(0, maxRecords);
-  }
-  fs.writeFileSync(filePath, JSON.stringify(records, null, 2), 'utf8');
-}
 
 async function startServer() {
   const app = express();
   app.set('trust proxy', 1);
+
+  app.use(securityHeadersMiddleware);
+  app.use(strictCorsMiddleware);
   app.use(express.json({ limit: '1mb' }));
 
   // Serve uploaded real images, videos, and GLB/GLTF 3D models securely
@@ -202,62 +57,35 @@ async function startServer() {
     express.static(UPLOAD_DIR, { maxAge: '1d' })
   );
 
-  // Health & Payment Gateway Configuration Check (never simulates fake payment confirmation)
-  app.get('/api/health', (_req, res) => {
-    res.json({ ok: true, brand: 'TAZRZIT' });
+  // Health & Public Store Settings
+  app.get('/api/health', (_req: Request, res: Response) => {
+    res.json({ ok: true, brand: 'TAZRZIT', database: 'postgresql' });
   });
 
-  app.get('/api/payments/config', (_req, res) => {
-    const stripeConfigured = Boolean(process.env.STRIPE_SECRET_KEY);
-    const cmiConfigured = Boolean(process.env.CMI_MERCHANT_ID && process.env.CMI_SECRET_KEY);
-    res.json({
-      codEnabled: true,
-      wireEnabled: true,
-      bankCardGatewayConfigured: stripeConfigured || cmiConfigured,
-      gatewayProvider: stripeConfigured ? 'stripe' : cmiConfigured ? 'cmi_morocco' : null,
-    });
-  });
-
-  // Admin Media Upload Endpoint (Images, Videos, GLB/GLTF 3D Models)
-  app.post(
-    '/api/uploads',
-    requireVerifiedAdmin,
-    (req: AuthenticatedRequest, res: Response) => {
-      upload.single('file')(req, res, (err) => {
-        if (err) {
-          res.status(400).json({
-            error: err instanceof Error ? err.message : 'Upload failed.',
-          });
-          return;
-        }
-        if (!req.file) {
-          res.status(400).json({ error: 'No media file received.' });
-          return;
-        }
-        const resolved = path.resolve(UPLOAD_DIR, req.file.filename);
-        if (!resolved.startsWith(UPLOAD_DIR + path.sep)) {
-          res.status(400).json({ error: 'Invalid upload destination.' });
-          return;
-        }
-        const ext = path.extname(req.file.filename).toLowerCase();
-        const mediaType =
-          ext === '.glb' || ext === '.gltf'
-            ? 'model3d'
-            : ext === '.mp4' || ext === '.webm'
-              ? 'video'
-              : 'image';
-        res.status(201).json({
-          url: `/uploads/${req.file.filename}`,
-          mediaType,
-          sizeBytes: req.file.size,
-          originalName: req.file.originalname,
-        });
-      });
+  app.get('/api/settings/public', async (_req: Request, res: Response) => {
+    try {
+      await ensureDatabaseSeeded();
+      const rows = await db.select().from(websiteSettings);
+      const map = Object.fromEntries(rows.map((r) => [r.settingKey, r.value]));
+      res.json({ settings: map });
+    } catch (err) {
+      console.error('Public settings fetch failed:', err);
+      res.status(500).json({ error: 'Unable to load store settings.' });
     }
-  );
+  });
 
-  // Public Concierge Inquiry submission
-  app.post('/api/inquiries', (req, res) => {
+  // Backwards-compatible Admin Media Upload alias
+  app.post('/api/uploads', requireAdmin, handleAdminUpload);
+
+  // Modular API Routers
+  app.use('/api', authRouter);
+  app.use('/api', catalogRouter);
+  app.use('/api', cartRouter);
+  app.use('/api', orderRouter);
+  app.use('/api', adminRouter);
+
+  // Public Concierge Inquiry submission (persisted to PostgreSQL + notifies Admin)
+  app.post('/api/inquiries', inquiryLimiter, attachAuthOptional, async (req: AuthRequest, res: Response) => {
     const { name, contact, topic, message } = req.body ?? {};
     if (
       typeof name !== 'string' ||
@@ -277,45 +105,82 @@ async function startServer() {
       return;
     }
 
-    appendBoundedJsonRecord(path.join(DATA_STORE_DIR, 'inquiries.json'), {
-      id: `inq_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`,
-      name: cleanName,
-      contact: cleanContact,
-      topic: cleanTopic,
-      message: cleanMessage,
-      createdAt: new Date().toISOString(),
-    });
-    res.status(201).json({ ok: true });
+    try {
+      const [inserted] = await db
+        .insert(conciergeInquiries)
+        .values({
+          userId: req.authUser?.dbId ?? null,
+          name: cleanName,
+          contact: cleanContact,
+          topic: cleanTopic,
+          message: cleanMessage,
+          status: 'new',
+        })
+        .returning();
+
+      await createNotification({
+        userId: null,
+        audience: 'admin',
+        type: 'inquiry',
+        title: `New Concierge Inquiry: ${cleanTopic}`,
+        message: `${cleanName} (${cleanContact}): ${cleanMessage.slice(0, 120)}`,
+        metadata: { inquiryId: inserted.id },
+      });
+
+      res.status(201).json({ ok: true, inquiryId: inserted.id });
+    } catch (err) {
+      console.error('Save concierge inquiry failed:', err);
+      res.status(500).json({ error: 'Unable to send concierge inquiry right now.' });
+    }
   });
 
-  // Public Newsletter Subscription
-  app.post('/api/newsletter', (req, res) => {
+  // Public Newsletter Subscription (persisted to PostgreSQL)
+  app.post('/api/newsletter', inquiryLimiter, async (req: Request, res: Response) => {
     const { email, locale } = req.body ?? {};
-    if (typeof email !== 'string') {
-      res.status(400).json({ error: 'Valid email address is required.' });
-      return;
-    }
-    const cleanEmail = email.trim().toLowerCase().slice(0, 160);
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+    if (typeof email !== 'string' || !isValidEmail(email)) {
       res.status(400).json({ error: 'Please enter a valid email address.' });
       return;
     }
-    appendBoundedJsonRecord(path.join(DATA_STORE_DIR, 'newsletter.json'), {
-      email: cleanEmail,
-      locale: locale === 'fr' || locale === 'ar' ? locale : 'en',
-      subscribedAt: new Date().toISOString(),
-    });
-    res.status(201).json({ ok: true });
+    const cleanEmail = email.trim().toLowerCase().slice(0, 160);
+    const cleanLocale = locale === 'fr' || locale === 'ar' ? locale : 'en';
+
+    try {
+      await db
+        .insert(newsletterSubscribers)
+        .values({
+          email: cleanEmail,
+          locale: cleanLocale,
+          status: 'subscribed',
+        })
+        .onConflictDoUpdate({
+          target: newsletterSubscribers.email,
+          set: {
+            locale: cleanLocale,
+            status: 'subscribed',
+            updatedAt: new Date(),
+          },
+        });
+
+      res.status(201).json({ ok: true });
+    } catch (err) {
+      console.error('Save newsletter failed:', err);
+      res.status(500).json({ error: 'Unable to subscribe right now.' });
+    }
+  });
+
+  // API 404 JSON fallback (never return HTML for unknown /api routes)
+  app.all('/api/*', (_req: Request, res: Response) => {
+    res.status(404).json({ error: 'API endpoint not found.' });
   });
 
   // SEO robots.txt & sitemap.xml
-  app.get('/robots.txt', (_req, res) => {
+  app.get('/robots.txt', (_req: Request, res: Response) => {
     res.type('text/plain').send(
       `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /admin\n`
     );
   });
 
-  app.get('/sitemap.xml', (req, res) => {
+  app.get('/sitemap.xml', (req: Request, res: Response) => {
     const origin = process.env.APP_URL || `${req.protocol}://${req.get('host')}`;
     const paths = ['/', '/shop', '/home', '/categories', '/collections', '/about', '/contact'];
     const urls = paths

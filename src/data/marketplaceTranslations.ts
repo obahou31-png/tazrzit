@@ -114,6 +114,8 @@ export interface MarketplaceTranslationBundle {
   forgotPasswordTitle: string;
   emailLabel: string;
   passwordLabel: string;
+  confirmPasswordLabel: string;
+  rememberMeLabel: string;
   fullNameLabel: string;
   signInBtn: string;
   signUpBtn: string;
@@ -314,6 +316,8 @@ export const MARKETPLACE_TRANSLATIONS: Record<Locale, MarketplaceTranslationBund
     forgotPasswordTitle: 'Recover Password',
     emailLabel: 'Email Address',
     passwordLabel: 'Password',
+    confirmPasswordLabel: 'Confirm Password',
+    rememberMeLabel: 'Remember me for 30 days',
     fullNameLabel: 'Full Name',
     signInBtn: 'Sign In',
     signUpBtn: 'Create Account',
@@ -510,6 +514,8 @@ export const MARKETPLACE_TRANSLATIONS: Record<Locale, MarketplaceTranslationBund
     forgotPasswordTitle: 'Mot de Passe Oublié',
     emailLabel: 'Adresse E-mail',
     passwordLabel: 'Mot de passe',
+    confirmPasswordLabel: 'Confirmer le mot de passe',
+    rememberMeLabel: 'Rester connecté 30 jours',
     fullNameLabel: 'Nom Complet',
     signInBtn: 'Se Connecter',
     signUpBtn: 'Créer un Compte',
@@ -706,6 +712,8 @@ export const MARKETPLACE_TRANSLATIONS: Record<Locale, MarketplaceTranslationBund
     forgotPasswordTitle: 'استعادة كلمة المرور',
     emailLabel: 'البريد الإلكتروني',
     passwordLabel: 'كلمة المرور',
+    confirmPasswordLabel: 'تأكيد كلمة المرور',
+    rememberMeLabel: 'تذكرني لمدة 30 يوماً',
     fullNameLabel: 'الاسم الكامل',
     signInBtn: 'دخول',
     signUpBtn: 'إنشاء الحساب',

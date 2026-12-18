@@ -14,7 +14,7 @@ export const IMG_FIBULA = '/src/assets/images/tazrzit_heritage_fibula_1797544215
 export const IMG_HERO = '/src/assets/images/tazrzit_editorial_hero_1797544204065.jpg';
 
 export const IMG_PDF_01 = '/src/assets/images/pdf/page_01.jpg';
-export const IMG_PDF_02 = '/src/assets/images/pdf/page_02.jpg';
+export const IMG_PDF_02 = '/assets/aistudio/___________________________________bdb6151b.jpeg';
 export const IMG_PDF_03 = '/src/assets/images/pdf/page_03.jpg';
 export const IMG_PDF_04 = '/src/assets/images/pdf/page_04.jpg';
 export const IMG_PDF_05 = '/src/assets/images/pdf/page_05.jpg';
@@ -717,39 +717,39 @@ export const CURATED_CATALOG_PRODUCTS: MarketplaceProduct[] = [
     collectionSlug: 'khenifra-fibula',
     sizingCategory: 'none',
     title: {
-      en: 'Khenifra Ceremonial Bridal Amber & Silver Parure',
-      fr: 'Parure Nuptiale Royale Ambre & Argent Khénifra',
-      ar: 'طقم خنيفرة الملكي للعروس بالكهرمان والفضة',
+      en: 'Anti-Atlas Amber, Shell & Medallion Pectoral Parure',
+      fr: 'Parure Pectorale Ambre, Coquillages & Médaillons Anti-Atlas',
+      ar: 'طقم الأطلس الصغير بالكهرمان والصدف والميداليات الفضية',
     },
     subtitle: {
-      en: 'Coin Diadem, Amber Collar, Pectoral Plates & Silver Belt',
-      fr: 'Diadème à Pièces, Collier Ambre, Plaques & Ceinture Argent',
-      ar: 'تاج العملات الفضية وعقد الكهرمان وصفائح الصدر',
+      en: 'Honey Amber Drums · Engraved Silver Discs & Gemmed Chest Chain',
+      fr: 'Tambours d’Ambre Miel · Disques Gravés & Chaîne Pectorale',
+      ar: 'كهرمان العسل · أقراص فضية محفورة وسلسلة صدرية مرصعة',
     },
     description: {
-      en: 'A museum-worthy Amazigh bridal ensemble featuring a silver coin headpiece, oversized amber and coral bead collar, enameled pectoral plates, and chiseled waist belt.',
-      fr: 'Ensemble nuptial complet incluant couronne de pièces d’argent, collier d’ambre et corail, plaques pectorales émaillées et ceinture ciselée.',
-      ar: 'طقم عرائسي أمازيغي متكامل يضم تاج الفضة، وعقد الكهرمان والمرجان، وصفائح الصدر المزخرفة بالمينا، وحزام الخصر الفضي.',
+      en: 'A museum-worthy Amazigh ceremonial chest ensemble pairing oversized honey-amber drums and speckled cowrie shell beads with engraved round silver medallions and a linked emerald-and-ruby geometric pectoral.',
+      fr: 'Parure pectorale traditionnelle réunissant gros tambours d’ambre miel, coquillages naturels, médaillons d’argent gravés et plastron géométrique serti d’émeraudes et rubis.',
+      ar: 'طقم صدري أمازيغي فاخر يجمع بين حبات الكهرمان الكبيرة والصدف الطبيعي وأقراص الفضة المحفورة وسلسلة صدرية مرصعة بأحجار خضراء وحمراء.',
     },
     silverPurity: {
-      en: '925 Silver · Aged Amber & Coral',
-      fr: 'Argent 925 · Ambre Ancien & Corail',
-      ar: 'فضة 925 · كهرمان عتيق ومرجان',
+      en: '925 Silver · Honey Amber & Natural Shell',
+      fr: 'Argent 925 · Ambre Miel & Coquillage Naturel',
+      ar: 'فضة 925 · كهرمان عتيق وصدف طبيعي',
     },
     dimensionsSummary: {
-      en: 'Full 4-Piece Ceremonial Set',
-      fr: 'Ensemble Cérémoniel 4 Pièces',
-      ar: 'طقم احتفالي كامل من 4 قطع',
+      en: 'Layered Medallion Collar + Pectoral Chest Chain',
+      fr: 'Collier à Médaillons + Plastron Articulé',
+      ar: 'عقد بميداليات متدلية + صدرية فضية مفصلية',
     },
     origin: {
-      en: 'Middle Atlas & Khenifra, Morocco',
-      fr: 'Moyen Atlas & Khénifra, Maroc',
-      ar: 'الأطلس المتوسط وخنيفرة، المغرب',
+      en: 'Tafraout & Middle Atlas, Morocco',
+      fr: 'Tafraout & Moyen Atlas, Maroc',
+      ar: 'تافراوت والأطلس المتوسط، المغرب',
     },
     craftsmanshipNote: {
-      en: 'Reserved for grand Amazigh celebrations, weddings, and heritage exhibitions.',
-      fr: 'Pièce d’apparat destinée aux grandes cérémonies et collections patrimoniales.',
-      ar: 'مصمم خصيصاً للأعراس الأمازيغية الكبرى والمناسبات التراثية الرفيعة.',
+      en: 'Hand-linked coin medallions and beveled silver pectoral centerpiece crafted for grand Amazigh celebrations.',
+      fr: 'Médaillons ciselés à la main et pièce pectorale biseautée façonnés pour les grandes célébrations amazighes.',
+      ar: 'ميداليات محفورة يدوياً وقطعة صدرية هندسية مصاغة للاحتفالات الأمازيغية الكبرى.',
     },
     priceMad: 13800,
     salePriceMad: 12400,
@@ -764,11 +764,11 @@ export const CURATED_CATALOG_PRODUCTS: MarketplaceProduct[] = [
     images: [IMG_PDF_02],
     videoUrl: '',
     model3dUrl: '',
-    tags: ['bridal', 'parure', 'amber', 'silver', 'khenifra', 'ceremonial'],
-    variants: ['Complete 4-Piece Parure', 'Headpiece + Collar Duo'],
+    tags: ['bridal', 'parure', 'amber', 'silver', 'pectoral', 'medallions'],
+    variants: ['Complete Pectoral + Amber Collar', 'Amber Medallion Collar'],
     defaultWideBand: false,
-    seoTitle: 'Khenifra Ceremonial Bridal Amber & Silver Parure | TAZRZIT',
-    seoDescription: 'Complete Moroccan Amazigh bridal silver and honey amber ceremonial jewelry ensemble.',
+    seoTitle: 'Anti-Atlas Amber, Shell & Medallion Pectoral Parure | TAZRZIT',
+    seoDescription: 'Moroccan Amazigh honey amber, natural shell, and engraved 925 silver medallion pectoral parure.',
   },
   {
     id: 'pdf-03-souss-coin-medal-parure',

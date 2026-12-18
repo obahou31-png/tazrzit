@@ -54,8 +54,22 @@ export interface MarketplaceProduct {
   defaultWideBand: boolean;
   seoTitle: string;
   seoDescription: string;
+  status?: 'published' | 'draft' | 'archived' | string;
   createdAt?: unknown;
   updatedAt?: unknown;
+}
+
+export interface AuthenticatedUser {
+  uid: string;
+  displayName: string | null;
+  email: string | null;
+  phone?: string;
+  emailVerified: boolean;
+  role: 'customer' | 'admin';
+  accountStatus?: 'active' | 'suspended' | string;
+  preferredLocale?: Locale;
+  newsletterOptIn?: boolean;
+  authSource?: 'session' | 'firebase';
 }
 
 export interface CategoryRecord {
@@ -153,6 +167,7 @@ export interface OrderRecord {
   subtotalMad: number;
   totalMad: number;
   status: OrderStatus;
+  backendStatus?: string;
   trackingCode: string;
   carrierName: string;
   adminNote: string;
@@ -169,6 +184,8 @@ export interface UserProfile {
   preferredLocale: Locale;
   newsletterOptIn: boolean;
   role: 'customer' | 'admin';
+  accountStatus?: string;
+  emailVerified?: boolean;
   createdAt?: unknown;
   updatedAt?: unknown;
 }
@@ -187,6 +204,7 @@ export interface UserAddress {
 }
 
 export interface CartBagItem {
+  itemId?: number;
   productId: string;
   sku: string;
   title: LocalizedText;
@@ -196,11 +214,14 @@ export interface CartBagItem {
   variant: string;
   sizingCategory: ProductSizingCategory;
   quantity: number;
+  availableStock?: number;
 }
 
 export interface PaymentGatewayConfig {
   codEnabled: boolean;
   wireEnabled: boolean;
+  stripeEnabled?: boolean;
+  cmiEnabled?: boolean;
   bankCardGatewayConfigured: boolean;
   gatewayProvider: string | null;
 }
@@ -211,3 +232,42 @@ export interface MediaUploadResponse {
   sizeBytes: number;
   originalName: string;
 }
+
+export interface AdminDashboardData {
+  stats: {
+    grossRevenueMad: number;
+    paidRevenueMad: number;
+    totalOrders: number;
+    pendingOrders: number;
+    statusCounts: Record<string, number>;
+    totalCustomers: number;
+    activeCustomers: number;
+    totalProducts: number;
+    publishedProducts: number;
+    lowStockCount: number;
+  };
+  lowStockItems: Array<{
+    externalId: string;
+    sku: string;
+    titleEn: string;
+    stockQuantity: number;
+    lowStockThreshold: number;
+  }>;
+  recentLogs: Array<{
+    id: number;
+    adminEmail: string;
+    action: string;
+    targetType: string;
+    targetId: string;
+    createdAt: string;
+  }>;
+  notifications: Array<{
+    id: number;
+    type: string;
+    title: string;
+    message: string;
+    isRead: boolean;
+    createdAt: string;
+  }>;
+}
+
