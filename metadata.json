@@ -1,0 +1,6 @@
+{
+  "name": "TAZRZIT",
+  "description": "Luxury Moroccan Amazigh jewelry sizing studio with an interactive millimeter ring and bracelet size guide.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

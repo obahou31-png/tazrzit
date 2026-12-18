@@ -1,0 +1,25 @@
+services:
+  tazrzit:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: tazrzit-marketplace
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      APP_URL: ${APP_URL:-http://localhost:3000}
+      ADMIN_EMAILS: ${ADMIN_EMAILS:-obahou31@gmail.com}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      CMI_MERCHANT_ID: ${CMI_MERCHANT_ID:-}
+      CMI_SECRET_KEY: ${CMI_SECRET_KEY:-}
+    volumes:
+      - tazrzit_uploads:/app/uploads
+      - tazrzit_data_store:/app/data_store
+
+volumes:
+  tazrzit_uploads:
+  tazrzit_data_store:
