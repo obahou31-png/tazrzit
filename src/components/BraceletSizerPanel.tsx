@@ -123,7 +123,7 @@ export const BraceletSizerPanel: React.FC<BraceletSizerPanelProps> = ({
                       type="button"
                       onClick={() => onChangeWristMm(Math.max(130, wristMm - 1))}
                       aria-label={t.decreaseSize}
-                      className="cursor-pointer flex h-8 w-8 items-center justify-center border border-[#2D3138] bg-[#1B1D22] text-[#F0F2F5] hover:border-[#C9A661]"
+                      className="apple-glass-icon flex h-8 w-8 cursor-pointer items-center justify-center"
                     >
                       <Minus className="h-3 w-3" />
                     </button>
@@ -146,7 +146,7 @@ export const BraceletSizerPanel: React.FC<BraceletSizerPanelProps> = ({
                       type="button"
                       onClick={() => onChangeWristMm(Math.min(215, wristMm + 1))}
                       aria-label={t.increaseSize}
-                      className="cursor-pointer flex h-8 w-8 items-center justify-center border border-[#2D3138] bg-[#1B1D22] text-[#F0F2F5] hover:border-[#C9A661]"
+                      className="apple-glass-icon flex h-8 w-8 cursor-pointer items-center justify-center"
                     >
                       <Plus className="h-3 w-3" />
                     </button>

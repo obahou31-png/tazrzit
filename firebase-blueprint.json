@@ -207,7 +207,7 @@
         "email": { "type": "string", "minLength": 5, "maxLength": 160 },
         "fullName": { "type": "string", "maxLength": 120 },
         "phone": { "type": "string", "maxLength": 40 },
-        "preferredLocale": { "type": "string", "enum": ["en", "fr", "ar"] },
+        "preferredLocale": { "type": "string", "enum": ["en", "fr", "ar", "zgh"] },
         "newsletterOptIn": { "type": "boolean" },
         "role": { "type": "string", "enum": ["customer", "admin"] },
         "createdAt": { "type": "string", "format": "date-time" },

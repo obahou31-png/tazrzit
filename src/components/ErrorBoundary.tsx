@@ -43,7 +43,9 @@ export class ErrorBoundary extends React.Component<
         <div className="flex min-h-screen items-center justify-center bg-[#0B0C0E] p-6 text-[#F5F0E8]">
           <div className="w-full max-w-lg border border-[#C9A661]/50 bg-[#131518] p-8">
             <div className="flex items-center gap-3 text-[#DFC080]">
-              <ShieldAlert className="h-5 w-5" aria-hidden="true" />
+              <span className="apple-glass-squircle flex h-10 w-10 shrink-0 items-center justify-center" aria-hidden="true">
+                <ShieldAlert className="h-5 w-5" aria-hidden="true" />
+              </span>
               <h1 className="font-display text-2xl font-semibold">TAZRZIT Atelier Notice</h1>
             </div>
             <p className="mt-4 text-sm leading-relaxed text-[#D9C8AD]">{friendly}</p>

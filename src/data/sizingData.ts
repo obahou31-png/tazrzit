@@ -7,6 +7,7 @@ import {
   Locale,
   RingSizeEntry,
 } from '../types/sizing';
+import { ZGH_PRODUCT_TRANSLATIONS } from './tamazightCatalog';
 
 export const RING_SIZE_CHART: RingSizeEntry[] = [
   { id: 'r-3', diameterMm: 14.07, circumferenceMm: 44.20, us: '3', uk: 'F½', maFr: '44', amazighTier: 'petite' },
@@ -82,38 +83,45 @@ export const ATELIER_PIECES: JewelryPiece[] = [
       en: 'Takhwimt Tiznit Signet Ring',
       fr: 'Bague Chevalière Takhwimt Tiznit',
       ar: 'خاتم تاخويمت تيزنيت',
+      zgh: ZGH_PRODUCT_TRANSLATIONS['takhwimt-tiznit'].title,
     },
     subtitle: {
       en: 'Hand-Chiseled 925 Silver & Antique Gold Bezel',
       fr: 'Argent 925 Ciselé à la Main & Sertissage Or Antique',
       ar: 'فضة 925 منقوشة يدوياً وإطار ذهب عتيق',
+      zgh: ZGH_PRODUCT_TRANSLATIONS['takhwimt-tiznit'].subtitle,
     },
     description: {
       en: 'Inspired by Anti-Atlas fibula geometry, this wide architectural ring features a stepped carnelian cabochon framed in granulated antique gold and hand-engraved silver triangles.',
       fr: 'Inspirée de la géométrie des fibules de l’Anti-Atlas, cette bague architecturale associe un cabochon de cornaline serti d’or antique granulé à des gravures triangulaires en argent.',
       ar: 'مستوحى من هندسة الحلي الأمازيغية في الأطلس الصغير، يجمع هذا الخاتم بين حجر العقيق الطبيعي وإطار من الذهب العتيق والفضة المنقوشة يدوياً.',
+      zgh: ZGH_PRODUCT_TRANSLATIONS['takhwimt-tiznit'].description,
     },
     priceMad: 2850,
     silverPurity: {
       en: '925 Sterling Silver · 18k Gold Trim',
       fr: 'Argent Massif 925 · Rebord Or 18k',
       ar: 'فضة خالصة 925 · تطعيم ذهب 18 قيراط',
+      zgh: ZGH_PRODUCT_TRANSLATIONS['takhwimt-tiznit'].silverPurity,
     },
     weightGrams: 19,
     dimensionsSummary: {
       en: '22 mm Bezel Height · Wide Engraved Shank',
       fr: 'Hauteur du Plateau 22 mm · Anneau Large Gravé',
       ar: 'ارتفاع الواجهة 22 مم · حلقة عريضة منقوشة',
+      zgh: ZGH_PRODUCT_TRANSLATIONS['takhwimt-tiznit'].dimensionsSummary,
     },
     origin: {
       en: 'Tiznit Atelier, Morocco',
       fr: 'Atelier de Tiznit, Maroc',
       ar: 'محترف تيزنيت، المغرب',
+      zgh: ZGH_PRODUCT_TRANSLATIONS['takhwimt-tiznit'].origin,
     },
     craftsmanshipNote: {
       en: 'Because of its 12 mm lower shank and 22 mm face height, TAZRZIT artisans recommend +0.40 mm (half US size) above a slender band fit.',
       fr: 'En raison de son anneau de 12 mm et de son plateau de 22 mm, nos maîtres-artisans recommandent +0,40 mm (une demi-taille US) par rapport à un anneau fin.',
       ar: 'نظراً لعرض الحلقة (12 مم) وارتفاع الواجهة (22 مم)، يوصي حرفيو تزر زيت بإضافة 0.40 مم (نصف مقاس أمريكي) لضمان راحة الارتداء.',
+      zgh: ZGH_PRODUCT_TRANSLATIONS['takhwimt-tiznit'].craftsmanshipNote,
     },
     imagePath: '/src/assets/images/tazrzit_amazigh_ring_1797540786873.jpg',
     defaultWideBand: true,
@@ -126,38 +134,45 @@ export const ATELIER_PIECES: JewelryPiece[] = [
       en: 'Tanbalt Anti-Atlas Open Cuff',
       fr: 'Manchette Ouverte Tanbalt Anti-Atlas',
       ar: 'سوار تانبالت الأطلس الصغير المفتوح',
+      zgh: ZGH_PRODUCT_TRANSLATIONS['tanbalt-anti-atlas'].title,
     },
     subtitle: {
       en: 'Heavy Engraved Silver & Niello Filigree',
       fr: 'Argent Massif Gravé & Niellage Traditionnel',
       ar: 'فضة ثقيلة منقوشة وتطعيم بالنييلو والذهب',
+      zgh: ZGH_PRODUCT_TRANSLATIONS['tanbalt-anti-atlas'].subtitle,
     },
     description: {
       en: 'Forged from solid silver sheet in the Anti-Atlas tradition, featuring chiseled lozenge rosettes, oxidized niello depth, and subtle gold rivets. Designed to slip onto the wrist without flexing.',
       fr: 'Forgée dans une plaque d’argent massif selon la tradition de l’Anti-Atlas, ornée de rosaces losangées ciselées, de niellage oxydé et de rivets dorés.',
       ar: 'مصنوع يدوياً من الفضة الصلبة وفق تقاليد الأطلس الصغير، مزين بزخارف هندسية محفورة ومسامير ذهبية دقيقة مصممة للانزلاق بسلاسة على المعصم.',
+      zgh: ZGH_PRODUCT_TRANSLATIONS['tanbalt-anti-atlas'].description,
     },
     priceMad: 4600,
     silverPurity: {
       en: '925 Solid Silver · Gold Rivets',
       fr: 'Argent Massif 925 · Rivets Or',
       ar: 'فضة صلبة 925 · تطعيمات ذهبية',
+      zgh: ZGH_PRODUCT_TRANSLATIONS['tanbalt-anti-atlas'].silverPurity,
     },
     weightGrams: 118,
     dimensionsSummary: {
       en: '26 mm Cuff Width · 3.2 mm Wall Thickness',
       fr: 'Largeur 26 mm · Épaisseur 3,2 mm',
       ar: 'عرض السوار 26 مم · سماكة 3.2 مم',
+      zgh: ZGH_PRODUCT_TRANSLATIONS['tanbalt-anti-atlas'].dimensionsSummary,
     },
     origin: {
       en: 'Tafraout & Tiznit, Morocco',
       fr: 'Tafraout & Tiznit, Maroc',
       ar: 'تافراوت وتيزنيت، المغرب',
+      zgh: ZGH_PRODUCT_TRANSLATIONS['tanbalt-anti-atlas'].origin,
     },
     craftsmanshipNote: {
       en: 'Rigid chiseled silver should never be bent daily. Select your exact wrist circumference and preferred opening gap (24–31 mm) for effortless lateral wear.',
       fr: 'L’argent ciselé rigide ne doit pas être plié au quotidien. Choisissez votre tour de poignet exact et l’ouverture idéale (24–31 mm) pour un passage latéral aisé.',
       ar: 'لا يُنصح بثني الفضة المنقوشة يومياً؛ اختر محيط معصمك الدقيق وفتحة السوار المناسبة (24–31 مم) لارتداء جانبي مريح دون إجهاد المعدن.',
+      zgh: ZGH_PRODUCT_TRANSLATIONS['tanbalt-anti-atlas'].craftsmanshipNote,
     },
     imagePath: '/src/assets/images/tazrzit_amazigh_cuff_1797540786854.jpg',
   },
@@ -191,38 +206,45 @@ export const BEST_SELLER_PIECES: BestSellerEntry[] = [
         en: 'Tafraout Turquoise Heritage Ring',
         fr: 'Bague Héritage Turquoise Tafraout',
         ar: 'خاتم تافراوت التراثي بالفيروز',
+        zgh: ZGH_PRODUCT_TRANSLATIONS['tafraout-turquoise-ring'].title,
       },
       subtitle: {
         en: 'Engraved 925 Silver & Natural Turquoise',
         fr: 'Argent 925 Gravé & Turquoise Naturelle',
         ar: 'فضة 925 منقوشة وفيروز طبيعي',
+        zgh: ZGH_PRODUCT_TRANSLATIONS['tafraout-turquoise-ring'].subtitle,
       },
       description: {
         en: 'Handcrafted in the Anti-Atlas with delicate granulation framing an authentic turquoise cabochon.',
         fr: 'Façonnée dans l’Anti-Atlas avec une fine granulation encadrant un cabochon de turquoise véritable.',
         ar: 'مصاغ يدوياً في الأطلس الصغير بزخارف حبيبية دقيقة تحيط بحجر الفيروز الأصيل.',
+        zgh: ZGH_PRODUCT_TRANSLATIONS['tafraout-turquoise-ring'].description,
       },
       priceMad: 3150,
       silverPurity: {
         en: '925 Sterling Silver · Turquoise',
         fr: 'Argent Massif 925 · Turquoise',
         ar: 'فضة 925 · حجر الفيروز',
+        zgh: ZGH_PRODUCT_TRANSLATIONS['tafraout-turquoise-ring'].silverPurity,
       },
       weightGrams: 16,
       dimensionsSummary: {
         en: '18 mm Bezel · Comfort-Fit Shank',
         fr: 'Plateau 18 mm · Anneau Confort',
         ar: 'واجهة 18 مم · حلقة مريحة',
+        zgh: ZGH_PRODUCT_TRANSLATIONS['tafraout-turquoise-ring'].dimensionsSummary,
       },
       origin: {
         en: 'Tafraout Atelier, Morocco',
         fr: 'Atelier de Tafraout, Maroc',
         ar: 'محترف تافراوت، المغرب',
+        zgh: ZGH_PRODUCT_TRANSLATIONS['tafraout-turquoise-ring'].origin,
       },
       craftsmanshipNote: {
         en: 'Slightly narrower than the Takhwimt signet; select exact finger millimeters or +0.20 mm for warm climates.',
         fr: 'Légèrement plus fine que la chevalière Takhwimt ; choisissez votre diamètre exact ou +0,20 mm.',
         ar: 'أكثر نعومة من خاتم تاخويمت؛ اختر القطر الدقيق أو أضف 0.20 مم للراحة.',
+        zgh: ZGH_PRODUCT_TRANSLATIONS['tafraout-turquoise-ring'].craftsmanshipNote,
       },
       imagePath: '/src/assets/images/tazrzit_atelier_craft_1797540787165.jpg',
       defaultWideBand: true,
@@ -284,6 +306,9 @@ export function computeBraceletMetrics(
 export function formatMad(amount: number, locale: Locale): string {
   if (locale === 'ar') {
     return `${amount.toLocaleString('en-US')} د.م.`;
+  }
+  if (locale === 'zgh') {
+    return `${amount.toLocaleString('en-US')} ⴷⵔ`;
   }
   if (locale === 'fr') {
     return `${amount.toLocaleString('fr-FR')} MAD`;

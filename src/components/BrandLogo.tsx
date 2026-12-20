@@ -9,17 +9,19 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
   alt = 'TAZRZIT',
   size = 'header',
 }) => {
-  const sizeClasses =
+  const wrapperClasses =
     size === 'header'
-      ? 'h-14 sm:h-16 w-auto object-contain select-none'
-      : 'h-20 sm:h-24 w-auto object-contain select-none';
+      ? 'relative inline-flex h-[49px] w-[88px] sm:h-[58px] sm:w-[104px] items-center justify-center overflow-hidden select-none'
+      : 'relative inline-flex h-[68px] w-[122px] sm:h-[80px] sm:w-[144px] items-center justify-center overflow-hidden select-none';
 
   return (
-    <img
-      src="/assets/aistudio/tazrzit_logo_nobg.png"
-      alt={alt}
-      referrerPolicy="no-referrer"
-      className={sizeClasses}
-    />
+    <span className={wrapperClasses}>
+      <img
+        src="/assets/aistudio/image_c15be2d7.png"
+        alt={alt}
+        referrerPolicy="no-referrer"
+        className="w-[116%] max-w-none aspect-square shrink-0 object-contain select-none"
+      />
+    </span>
   );
 };

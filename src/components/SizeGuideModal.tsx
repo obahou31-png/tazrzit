@@ -141,7 +141,7 @@ export const SizeGuideModal: React.FC<SizeGuideModalProps> = ({
               type="button"
               onClick={onClose}
               aria-label={t.closeLabel}
-              className="cursor-pointer flex h-10 w-10 shrink-0 items-center justify-center border border-[#2D3138] text-[#C2C8D0] transition-colors hover:border-[#C9A661] hover:text-[#F0F2F5]"
+              className="apple-glass-icon flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center"
             >
               <X className="h-4 w-4" />
             </button>

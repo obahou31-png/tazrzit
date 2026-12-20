@@ -63,7 +63,7 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({
           type="button"
           onClick={onClose}
           aria-label="Close"
-          className="absolute end-4 top-4 z-10 flex h-9 w-9 cursor-pointer items-center justify-center border border-[#2D3138] bg-[#0B0C0E] text-[#F0F2F5] hover:border-[#C9A661]"
+          className="apple-glass-icon absolute end-4 top-4 z-10 flex h-9 w-9 cursor-pointer items-center justify-center"
         >
           <X className="h-4 w-4" />
         </button>
@@ -107,9 +107,9 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({
                     onClose();
                     onViewDetails(product);
                   }}
-                  className="inline-flex cursor-pointer items-center gap-1.5 border border-[#C9A661]/60 bg-[#131518] px-3 py-1.5 text-xs text-[#DFC080]"
+                  className="apple-glass-badge inline-flex cursor-pointer items-center gap-1.5 px-3 py-1.5 text-xs font-medium"
                 >
-                  <Box className="h-3.5 w-3.5" />
+                  <Box className="h-3.5 w-3.5 text-[#DFC080]" />
                   <span>{mt.tab3DView}</span>
                 </button>
               )}
@@ -120,9 +120,9 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({
                     onClose();
                     onViewDetails(product);
                   }}
-                  className="inline-flex cursor-pointer items-center gap-1.5 border border-[#C9A661]/60 bg-[#131518] px-3 py-1.5 text-xs text-[#DFC080]"
+                  className="apple-glass-badge inline-flex cursor-pointer items-center gap-1.5 px-3 py-1.5 text-xs font-medium"
                 >
-                  <Play className="h-3.5 w-3.5" />
+                  <Play className="h-3.5 w-3.5 text-[#DFC080]" />
                   <span>{mt.tabVideo}</span>
                 </button>
               )}
@@ -200,9 +200,9 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({
                       onClose();
                       onOpenSizeGuide(product.sizingCategory as JewelryCategory, product.id);
                     }}
-                    className="inline-flex cursor-pointer items-center gap-1 text-xs font-semibold text-[#DFC080] hover:underline"
+                    className="apple-glass-badge inline-flex cursor-pointer items-center gap-1.5 px-3 py-1 text-xs font-semibold"
                   >
-                    <Ruler className="h-3.5 w-3.5" />
+                    <Ruler className="h-3.5 w-3.5 text-[#DFC080]" />
                     <span>{mt.navSizeGuide}</span>
                   </button>
                 </div>
@@ -238,10 +238,8 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({
                 type="button"
                 onClick={() => onToggleWishlist(product.id)}
                 aria-label={mt.addToWishlist}
-                className={`flex h-11 w-11 cursor-pointer items-center justify-center border ${
-                  isWishlisted
-                    ? 'border-[#C9A661] bg-[#C9A661]/20 text-[#DFC080]'
-                    : 'border-[#2D3138] bg-[#0B0C0E] text-[#F0F2F5]'
+                className={`apple-glass-squircle flex h-11 w-11 cursor-pointer items-center justify-center ${
+                  isWishlisted ? 'apple-glass-active text-[#DFC080]' : ''
                 }`}
               >
                 <Heart className={`h-4 w-4 ${isWishlisted ? 'fill-current' : ''}`} />

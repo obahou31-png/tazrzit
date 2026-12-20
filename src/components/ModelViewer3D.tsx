@@ -245,8 +245,8 @@ export const ModelViewer3D: React.FC<ModelViewer3DProps> = ({
         </div>
       )}
 
-      <div className="absolute bottom-3 start-3 end-3 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
-        <span className="border border-[#2D3138] bg-[#131518] px-3 py-1.5 text-[11px] text-[#C2C8D0]">
+      <div className="pointer-events-none absolute bottom-3 start-3 end-3 flex flex-wrap items-center justify-between gap-2">
+        <span className="apple-glass-webgl rounded-full px-3.5 py-1.5 text-[11px] text-white/90">
           {mt.viewerDragHint}
         </span>
 
@@ -254,10 +254,8 @@ export const ModelViewer3D: React.FC<ModelViewer3DProps> = ({
           <button
             type="button"
             onClick={() => setAutoRotate((prev) => !prev)}
-            className={`inline-flex cursor-pointer items-center gap-1.5 border px-3 py-1.5 text-xs font-medium transition-colors ${
-              autoRotate
-                ? 'border-[#C9A661] bg-[#C9A661] text-[#0B0C0E]'
-                : 'border-[#2D3138] bg-[#131518] text-[#F0F2F5] hover:border-[#C9A661]'
+            className={`apple-glass-webgl inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium ${
+              autoRotate ? 'apple-glass-active' : ''
             }`}
           >
             <RotateCw className="h-3.5 w-3.5" aria-hidden="true" />
@@ -266,9 +264,9 @@ export const ModelViewer3D: React.FC<ModelViewer3DProps> = ({
           <button
             type="button"
             onClick={handleReset}
-            className="inline-flex cursor-pointer items-center gap-1.5 border border-[#2D3138] bg-[#131518] px-3 py-1.5 text-xs font-medium text-[#F0F2F5] transition-colors hover:border-[#C9A661]"
+            className="apple-glass-webgl inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium"
           >
-            <RotateCcw className="h-3.5 w-3.5 text-[#C9A661]" aria-hidden="true" />
+            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{mt.viewerResetCamera}</span>
           </button>
         </div>

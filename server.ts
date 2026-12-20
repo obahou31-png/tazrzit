@@ -142,7 +142,8 @@ async function startServer() {
       return;
     }
     const cleanEmail = email.trim().toLowerCase().slice(0, 160);
-    const cleanLocale = locale === 'fr' || locale === 'ar' ? locale : 'en';
+    const cleanLocale =
+      locale === 'fr' || locale === 'ar' || locale === 'zgh' ? locale : 'en';
 
     try {
       await db

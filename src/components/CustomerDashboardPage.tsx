@@ -41,6 +41,11 @@ import {
   UserProfile,
 } from '../types/marketplace';
 import { Locale } from '../types/sizing';
+import {
+  LoopstackEditorialBar,
+  LoopstackPillButton,
+  LoopstackWordReveal,
+} from './LoopstackPrimitives';
 
 interface CustomerDashboardPageProps {
   locale: Locale;
@@ -70,6 +75,9 @@ const TRACKING_STEPS: OrderStatus[] = [
   'shipped',
   'delivered',
 ];
+
+const inputClass =
+  'mt-1.5 w-full rounded-xl border border-white/18 bg-black px-3.5 py-2.5 font-ls-outfit text-sm text-white placeholder:text-white/35 focus:border-white/55 focus:outline-none';
 
 export const CustomerDashboardPage: React.FC<CustomerDashboardPageProps> = ({
   locale,
@@ -162,15 +170,20 @@ export const CustomerDashboardPage: React.FC<CustomerDashboardPageProps> = ({
   if (!currentUser) {
     return (
       <main className="mx-auto max-w-lg px-4 py-16 text-center">
-        <div className="border border-[#2D3138] bg-[#131518] p-8">
-          <h1 className="font-display text-2xl font-semibold text-[#F5F0E8]">{mt.signInTitle}</h1>
-          <button
-            type="button"
-            onClick={() => onNavigate('auth')}
-            className="mt-6 cursor-pointer border border-[#C9A661] bg-[#C9A661] px-6 py-3 text-xs font-semibold uppercase tracking-wider text-[#0B0C0E]"
-          >
-            {mt.navSignIn}
-          </button>
+        <div className="rounded-2xl border border-white/18 bg-black/85 p-8">
+          <LoopstackWordReveal
+            text={mt.signInTitle}
+            as="h1"
+            className="font-ls-serif text-3xl font-normal text-white"
+          />
+          <div className="mt-6 flex justify-center">
+            <LoopstackPillButton
+              type="button"
+              onClick={() => onNavigate('auth')}
+              label={mt.navSignIn}
+              showNeonDot
+            />
+          </div>
         </div>
       </main>
     );
@@ -282,142 +295,177 @@ export const CustomerDashboardPage: React.FC<CustomerDashboardPageProps> = ({
     { id: 'security', label: mt.tabSecurity, icon: <Shield className="h-4 w-4" /> },
   ];
 
+  const activeTabLabel = tabs.find((t) => t.id === tab)?.label || mt.tabProfile;
+
   return (
-    <main className="mx-auto max-w-7xl px-4 pb-16 pt-8 sm:px-6 lg:px-8">
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#2D3138] pb-5">
+    <main className="mx-auto max-w-7xl px-4 pb-20 pt-10 sm:px-6 lg:px-8">
+      <LoopstackEditorialBar
+        leftLabel={currentUser.email || 'TAZRZIT Collector'}
+        rightLabel={activeTabLabel}
+      />
+
+      <div className="flex flex-wrap items-center justify-between gap-4 pb-6">
         <div>
-          <p className="font-data text-xs text-[#DFC080]">{currentUser.email}</p>
-          <h1 className="font-display mt-1 text-3xl font-semibold text-[#F5F0E8] sm:text-4xl">
-            {mt.dashboardTitle}
-          </h1>
+          <LoopstackWordReveal
+            text={mt.dashboardTitle}
+            as="h1"
+            className="font-ls-serif text-3xl font-normal tracking-tight text-white sm:text-5xl"
+          />
+          <p className="font-data mt-2 inline-flex items-center gap-2 text-xs text-white/65">
+            <span className="h-2 w-2 rounded-full bg-[#39FF14]" />
+            <span>{currentUser.email}</span>
+          </p>
         </div>
-        <button
+        <LoopstackPillButton
           type="button"
+          compact
           onClick={async () => {
             await onSignOut();
             onNavigate('shop');
           }}
-          className="inline-flex cursor-pointer items-center gap-2 border border-[#2D3138] bg-[#131518] px-4 py-2 text-xs font-medium text-[#F5F0E8] hover:border-[#C9A661]"
-        >
-          <LogOut className="h-3.5 w-3.5 text-[#C9A661]" />
-          <span>{mt.signOutBtn}</span>
-        </button>
+          icon={<LogOut className="h-3.5 w-3.5" />}
+          label={mt.signOutBtn}
+        />
       </div>
 
       {!currentUser.emailVerified && (
-        <div className="mt-6 border border-[#C9A661] bg-[#171615] p-5">
-          <p className="text-sm font-semibold text-[#DFC080]">{mt.verifyEmailBannerTitle}</p>
-          <p className="mt-1 text-xs text-[#D9C8AD]">{mt.verifyEmailBannerBody}</p>
-          <button
-            type="button"
-            onClick={() => onNavigate('auth')}
-            className="mt-3 cursor-pointer border border-[#C9A661] bg-[#C9A661] px-4 py-2 text-xs font-semibold text-[#0B0C0E]"
-          >
-            {mt.refreshVerificationBtn}
-          </button>
+        <div className="mt-2 rounded-2xl border border-[#39FF14]/45 bg-black/85 p-5">
+          <p className="font-ls-outfit text-sm font-semibold text-[#39FF14]">
+            {mt.verifyEmailBannerTitle}
+          </p>
+          <p className="mt-1 font-ls-outfit text-xs text-white/75">{mt.verifyEmailBannerBody}</p>
+          <div className="mt-4">
+            <LoopstackPillButton
+              type="button"
+              compact
+              onClick={() => onNavigate('auth')}
+              label={mt.refreshVerificationBtn}
+              showNeonDot
+            />
+          </div>
         </div>
       )}
 
       <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12">
         {/* Sidebar Nav */}
-        <aside className="lg:col-span-3 space-y-1">
-          {tabs.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => setTab(item.id)}
-              className={`flex w-full cursor-pointer items-center gap-3 border px-4 py-3 text-start text-xs font-medium transition-colors ${
-                tab === item.id
-                  ? 'border-[#C9A661] bg-[#C9A661] text-[#0B0C0E] font-semibold'
-                  : 'border-[#2D3138] bg-[#131518] text-[#C2C8D0] hover:border-[#C9A661]/60'
-              }`}
-            >
-              {item.icon}
-              <span>{item.label}</span>
-            </button>
-          ))}
+        <aside className="space-y-2.5 lg:col-span-3">
+          {tabs.map((item) => {
+            const isActive = tab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setTab(item.id)}
+                className={`${
+                  isActive ? 'loopstack-pill-btn-inverted font-semibold' : 'loopstack-pill-btn'
+                } flex w-full items-center justify-between gap-3 px-5 py-3 text-start font-ls-outfit text-xs`}
+              >
+                <span className="inline-flex items-center gap-3">
+                  <span
+                    className={`apple-glass-icon inline-flex h-7 w-7 shrink-0 items-center justify-center ${
+                      isActive ? 'bg-black/80 text-white' : ''
+                    }`}
+                    aria-hidden="true"
+                  >
+                    {item.icon}
+                  </span>
+                  <span>{item.label}</span>
+                </span>
+                {isActive && <span className="h-2 w-2 rounded-full bg-[#39FF14]" />}
+              </button>
+            );
+          })}
         </aside>
 
         {/* Active Panel */}
-        <section className="border border-[#2D3138] bg-[#131518] p-6 sm:p-8 lg:col-span-9">
+        <section className="rounded-2xl border border-white/18 bg-black/80 p-6 sm:p-8 lg:col-span-9">
           {tab === 'profile' && (
-            <form onSubmit={handleSaveProfile} className="max-w-lg space-y-4">
-              <h2 className="font-display text-2xl font-semibold text-[#F5F0E8]">{mt.tabProfile}</h2>
+            <form onSubmit={handleSaveProfile} className="max-w-lg space-y-5">
+              <h2 className="font-ls-serif text-2xl font-normal text-white">{mt.tabProfile}</h2>
               <div>
-                <label className="block text-xs text-[#C2C8D0]">{mt.fullNameLabel}</label>
+                <label className="block font-ls-outfit text-xs text-white/65">{mt.fullNameLabel}</label>
                 <input
                   type="text"
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  className="mt-1 w-full border border-[#2D3138] bg-[#0B0C0E] px-3.5 py-2.5 text-sm text-[#F5F0E8]"
+                  className={inputClass}
                 />
               </div>
               <div>
-                <label className="block text-xs text-[#C2C8D0]">{mt.phoneLabel}</label>
+                <label className="block font-ls-outfit text-xs text-white/65">{mt.phoneLabel}</label>
                 <input
                   type="tel"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  className="mt-1 w-full border border-[#2D3138] bg-[#0B0C0E] px-3.5 py-2.5 text-sm text-[#F5F0E8]"
+                  className={inputClass}
                 />
               </div>
               <div>
-                <label className="block text-xs text-[#C2C8D0]">Role</label>
-                <p className="font-data mt-1 text-xs text-[#DFC080]">
-                  {profile?.role || 'customer'}
+                <label className="block font-ls-outfit text-xs text-white/65">Role</label>
+                <p className="font-data mt-1.5 inline-flex items-center gap-2 text-xs text-[#39FF14]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#39FF14]" />
+                  <span>{profile?.role || 'customer'}</span>
                 </p>
               </div>
-              <button
+              <LoopstackPillButton
                 type="submit"
-                className="inline-flex cursor-pointer items-center gap-2 border border-[#C9A661] bg-[#C9A661] px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-[#0B0C0E]"
-              >
-                <Check className="h-3.5 w-3.5" />
-                <span>{profileSaved ? 'Saved' : mt.saveProfileBtn}</span>
-              </button>
+                compact
+                icon={<Check className="h-3.5 w-3.5" />}
+                label={profileSaved ? 'Saved' : mt.saveProfileBtn}
+                showNeonDot
+              />
             </form>
           )}
 
           {tab === 'orders' && (
             <div className="space-y-4">
-              <h2 className="font-display text-2xl font-semibold text-[#F5F0E8]">{mt.tabOrders}</h2>
+              <h2 className="font-ls-serif text-2xl font-normal text-white">{mt.tabOrders}</h2>
               {orders.length === 0 ? (
-                <p className="text-xs text-[#A7ADB7]">No orders placed yet.</p>
+                <p className="font-ls-outfit text-xs text-white/55">No orders placed yet.</p>
               ) : (
                 orders.map((order) => (
-                  <div key={order.id} className="border border-[#2D3138] bg-[#0B0C0E] p-4">
+                  <div
+                    key={order.id}
+                    className="rounded-xl border border-white/15 bg-black p-4"
+                  >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
-                        <span className="font-data text-sm font-semibold text-[#DFC080]">
+                        <span className="font-data text-sm font-semibold text-white">
                           {order.orderNumber}
                         </span>
-                        <span className="ms-3 text-xs text-[#A7ADB7]">
+                        <span className="ms-3 font-ls-outfit text-xs text-white/60">
                           {order.city} · {mt.paymentMethods[order.paymentMethod].label}
                         </span>
                       </div>
-                      <span className="border border-[#C9A661]/50 bg-[#131518] px-2.5 py-1 text-[11px] font-semibold text-[#DFC080]">
+                      <span
+                        className={`rounded-full border px-3 py-1 font-ls-outfit text-[11px] font-medium ${
+                          order.status === 'cancelled' || order.status === 'refunded'
+                            ? 'border-[#E07A7A]/50 text-[#F5C6C6]'
+                            : 'border-[#39FF14]/45 text-[#39FF14]'
+                        }`}
+                      >
                         {mt.orderStatuses[order.status]}
                       </span>
                     </div>
-                    <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-[#2D3138] pt-3 text-xs">
-                      <span className="font-data font-semibold text-[#F5F0E8]">
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-white/12 pt-3 text-xs">
+                      <span className="font-data font-semibold text-white">
                         {formatMad(order.totalMad, locale)}
                       </span>
                       <div className="flex gap-2">
-                        <button
+                        <LoopstackPillButton
                           type="button"
+                          compact
                           onClick={() => {
                             setTrackedOrder(order);
                             setTab('tracking');
                           }}
-                          className="cursor-pointer border border-[#2D3138] bg-[#131518] px-3 py-1.5 text-xs text-[#DFC080]"
-                        >
-                          {mt.tabTracking}
-                        </button>
+                          label={mt.tabTracking}
+                        />
                         {order.status === 'pending_confirmation' && (
                           <button
                             type="button"
                             onClick={() => handleCancelOrder(order.id)}
-                            className="cursor-pointer border border-[#E07A7A]/50 px-3 py-1.5 text-xs text-[#E07A7A]"
+                            className="cursor-pointer rounded-full border border-[#E07A7A]/55 bg-black px-4 py-2 font-ls-outfit text-xs text-[#F5C6C6] transition-colors hover:border-[#E07A7A]"
                           >
                             {mt.cancelOrderBtn}
                           </button>
@@ -432,32 +480,32 @@ export const CustomerDashboardPage: React.FC<CustomerDashboardPageProps> = ({
 
           {tab === 'tracking' && (
             <div className="space-y-6">
-              <h2 className="font-display text-2xl font-semibold text-[#F5F0E8]">{mt.tabTracking}</h2>
+              <h2 className="font-ls-serif text-2xl font-normal text-white">{mt.tabTracking}</h2>
 
-              <form onSubmit={handleTrackLookup} className="flex gap-2">
+              <form onSubmit={handleTrackLookup} className="flex flex-wrap gap-3">
                 <input
                   type="text"
                   value={trackingQuery}
                   onChange={(e) => setTrackingQuery(e.target.value)}
                   placeholder={mt.trackingLookupPlaceholder}
-                  className="font-data flex-1 border border-[#2D3138] bg-[#0B0C0E] px-3.5 py-2.5 text-xs text-[#F5F0E8]"
+                  className="font-data min-w-[220px] flex-1 rounded-xl border border-white/18 bg-black px-3.5 py-2.5 text-xs text-white placeholder:text-white/35 focus:border-white/55 focus:outline-none"
                 />
-                <button
+                <LoopstackPillButton
                   type="submit"
-                  className="cursor-pointer border border-[#C9A661] bg-[#C9A661] px-4 py-2.5 text-xs font-semibold text-[#0B0C0E]"
-                >
-                  {mt.trackingLookupBtn}
-                </button>
+                  compact
+                  label={mt.trackingLookupBtn}
+                  showNeonDot
+                />
               </form>
-              {trackingErr && <p className="text-xs text-[#E07A7A]">{trackingErr}</p>}
+              {trackingErr && <p className="font-ls-outfit text-xs text-[#F5C6C6]">{trackingErr}</p>}
 
               {trackedOrder ? (
-                <div className="border border-[#2D3138] bg-[#0B0C0E] p-5">
+                <div className="rounded-xl border border-white/15 bg-black p-5">
                   <div className="flex flex-wrap justify-between gap-2">
-                    <p className="font-data text-sm font-semibold text-[#DFC080]">
+                    <p className="font-data text-sm font-semibold text-[#39FF14]">
                       {trackedOrder.orderNumber}
                     </p>
-                    <p className="font-data text-xs text-[#C2C8D0]">
+                    <p className="font-data text-xs text-white/65">
                       {trackedOrder.carrierName}
                       {trackedOrder.trackingCode ? ` · ${trackedOrder.trackingCode}` : ''}
                     </p>
@@ -470,10 +518,10 @@ export const CustomerDashboardPage: React.FC<CustomerDashboardPageProps> = ({
                       return (
                         <div
                           key={step}
-                          className={`border p-3 text-center text-xs ${
+                          className={`rounded-xl border p-3 text-center font-ls-outfit text-xs ${
                             completed
-                              ? 'border-[#C9A661] bg-[#C9A661]/15 text-[#DFC080] font-semibold'
-                              : 'border-[#2D3138] bg-[#131518] text-[#8E95A0]'
+                              ? 'border-[#39FF14]/60 bg-[#39FF14]/10 font-semibold text-[#39FF14]'
+                              : 'border-white/12 bg-black text-white/45'
                           }`}
                         >
                           {mt.orderStatuses[step]}
@@ -483,22 +531,24 @@ export const CustomerDashboardPage: React.FC<CustomerDashboardPageProps> = ({
                   </div>
                 </div>
               ) : (
-                <p className="text-xs text-[#A7ADB7]">Select an order or enter your order number above.</p>
+                <p className="font-ls-outfit text-xs text-white/55">
+                  Select an order or enter your order number above.
+                </p>
               )}
             </div>
           )}
 
           {tab === 'wishlist' && (
             <div>
-              <h2 className="font-display text-2xl font-semibold text-[#F5F0E8]">{mt.tabWishlist}</h2>
+              <h2 className="font-ls-serif text-2xl font-normal text-white">{mt.tabWishlist}</h2>
               {wishlistProducts.length === 0 ? (
-                <p className="mt-4 text-xs text-[#A7ADB7]">No saved pieces yet.</p>
+                <p className="mt-4 font-ls-outfit text-xs text-white/55">No saved pieces yet.</p>
               ) : (
                 <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
                   {wishlistProducts.map((p) => (
                     <div
                       key={p.id}
-                      className="flex items-center justify-between gap-3 border border-[#2D3138] bg-[#0B0C0E] p-3"
+                      className="flex items-center justify-between gap-3 rounded-xl border border-white/15 bg-black p-3"
                     >
                       <button
                         type="button"
@@ -509,11 +559,11 @@ export const CustomerDashboardPage: React.FC<CustomerDashboardPageProps> = ({
                           src={p.images[0]}
                           alt=""
                           referrerPolicy="no-referrer"
-                          className="h-14 w-14 border border-[#2D3138] object-cover"
+                          className="h-14 w-14 rounded-lg border border-white/15 object-cover"
                         />
                         <div>
-                          <p className="text-xs font-semibold text-[#F5F0E8]">{p.title[locale]}</p>
-                          <p className="font-data text-xs text-[#DFC080]">
+                          <p className="font-ls-serif text-sm text-white">{p.title[locale]}</p>
+                          <p className="font-data text-xs text-[#39FF14]">
                             {formatMad(p.salePriceMad || p.priceMad, locale)}
                           </p>
                         </div>
@@ -521,7 +571,7 @@ export const CustomerDashboardPage: React.FC<CustomerDashboardPageProps> = ({
                       <button
                         type="button"
                         onClick={() => onToggleWishlist(p.id)}
-                        className="cursor-pointer p-2 text-[#8E95A0] hover:text-[#E07A7A]"
+                        className="apple-glass-icon flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center text-white/75 hover:text-[#FF8A8A]"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
@@ -534,33 +584,43 @@ export const CustomerDashboardPage: React.FC<CustomerDashboardPageProps> = ({
 
           {tab === 'addresses' && (
             <div className="space-y-6">
-              <h2 className="font-display text-2xl font-semibold text-[#F5F0E8]">{mt.tabAddresses}</h2>
+              <h2 className="font-ls-serif text-2xl font-normal text-white">{mt.tabAddresses}</h2>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 {addresses.map((addr) => (
-                  <div key={addr.id} className="border border-[#2D3138] bg-[#0B0C0E] p-4">
+                  <div
+                    key={addr.id}
+                    className="rounded-xl border border-white/15 bg-black p-4"
+                  >
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-semibold text-[#DFC080]">{addr.label}</span>
+                      <span className="inline-flex items-center gap-2 font-ls-outfit text-xs font-semibold text-[#39FF14]">
+                        <span className="h-1.5 w-1.5 rounded-full bg-[#39FF14]" />
+                        {addr.label}
+                      </span>
                       <button
                         type="button"
                         onClick={async () => {
                           await deleteUserAddress(currentUser.uid, addr.id);
                           setAddresses((prev) => prev.filter((a) => a.id !== addr.id));
                         }}
-                        className="cursor-pointer text-[#8E95A0] hover:text-[#E07A7A]"
+                        className="apple-glass-icon flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center text-white/75 hover:text-[#FF8A8A]"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
                     </div>
-                    <p className="mt-1 text-xs font-medium text-[#F5F0E8]">{addr.recipientName}</p>
-                    <p className="text-xs text-[#C2C8D0]">{addr.addressLine}, {addr.city}</p>
-                    <p className="font-data mt-1 text-[11px] text-[#A7ADB7]">{addr.phone}</p>
+                    <p className="mt-2 font-ls-outfit text-xs font-medium text-white">
+                      {addr.recipientName}
+                    </p>
+                    <p className="font-ls-outfit text-xs text-white/65">
+                      {addr.addressLine}, {addr.city}
+                    </p>
+                    <p className="font-data mt-1 text-[11px] text-white/50">{addr.phone}</p>
                   </div>
                 ))}
               </div>
 
-              <form onSubmit={handleAddAddress} className="border-t border-[#2D3138] pt-5 space-y-3">
-                <p className="text-xs font-semibold uppercase tracking-wider text-[#DFC080]">
+              <form onSubmit={handleAddAddress} className="space-y-3 border-t border-white/15 pt-5">
+                <p className="font-ls-outfit text-xs font-semibold uppercase tracking-wider text-white/80">
                   {mt.addAddressBtn}
                 </p>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -570,7 +630,7 @@ export const CustomerDashboardPage: React.FC<CustomerDashboardPageProps> = ({
                     placeholder="Label (e.g. Home, Atelier)"
                     value={addrLabel}
                     onChange={(e) => setAddrLabel(e.target.value)}
-                    className="border border-[#2D3138] bg-[#0B0C0E] px-3 py-2 text-xs text-[#F5F0E8]"
+                    className="rounded-xl border border-white/18 bg-black px-3.5 py-2.5 font-ls-outfit text-xs text-white placeholder:text-white/35 focus:border-white/55 focus:outline-none"
                   />
                   <input
                     type="text"
@@ -578,7 +638,7 @@ export const CustomerDashboardPage: React.FC<CustomerDashboardPageProps> = ({
                     placeholder={mt.fullNameLabel}
                     value={addrName}
                     onChange={(e) => setAddrName(e.target.value)}
-                    className="border border-[#2D3138] bg-[#0B0C0E] px-3 py-2 text-xs text-[#F5F0E8]"
+                    className="rounded-xl border border-white/18 bg-black px-3.5 py-2.5 font-ls-outfit text-xs text-white placeholder:text-white/35 focus:border-white/55 focus:outline-none"
                   />
                   <input
                     type="tel"
@@ -586,15 +646,17 @@ export const CustomerDashboardPage: React.FC<CustomerDashboardPageProps> = ({
                     placeholder={mt.phoneLabel}
                     value={addrPhone}
                     onChange={(e) => setAddrPhone(e.target.value)}
-                    className="border border-[#2D3138] bg-[#0B0C0E] px-3 py-2 text-xs text-[#F5F0E8]"
+                    className="rounded-xl border border-white/18 bg-black px-3.5 py-2.5 font-ls-outfit text-xs text-white placeholder:text-white/35 focus:border-white/55 focus:outline-none"
                   />
                   <select
                     value={addrCity}
                     onChange={(e) => setAddrCity(e.target.value)}
-                    className="border border-[#2D3138] bg-[#0B0C0E] px-3 py-2 text-xs text-[#F5F0E8]"
+                    className="rounded-xl border border-white/18 bg-black px-3.5 py-2.5 font-ls-outfit text-xs text-white focus:border-white/55 focus:outline-none"
                   >
                     {MOROCCAN_CITIES.map((c) => (
-                      <option key={c} value={c}>{c}</option>
+                      <option key={c} value={c} className="bg-black text-white">
+                        {c}
+                      </option>
                     ))}
                   </select>
                 </div>
@@ -604,59 +666,64 @@ export const CustomerDashboardPage: React.FC<CustomerDashboardPageProps> = ({
                   placeholder={mt.addressLineLabel}
                   value={addrLine}
                   onChange={(e) => setAddrLine(e.target.value)}
-                  className="w-full border border-[#2D3138] bg-[#0B0C0E] px-3 py-2 text-xs text-[#F5F0E8]"
+                  className="w-full rounded-xl border border-white/18 bg-black px-3.5 py-2.5 font-ls-outfit text-xs text-white placeholder:text-white/35 focus:border-white/55 focus:outline-none"
                 />
-                <button
+                <LoopstackPillButton
                   type="submit"
-                  className="inline-flex cursor-pointer items-center gap-1.5 border border-[#C9A661] bg-[#C9A661] px-4 py-2 text-xs font-semibold text-[#0B0C0E]"
-                >
-                  <Plus className="h-3.5 w-3.5" />
-                  <span>{mt.addAddressBtn}</span>
-                </button>
+                  compact
+                  icon={<Plus className="h-3.5 w-3.5" />}
+                  label={mt.addAddressBtn}
+                  showNeonDot
+                />
               </form>
             </div>
           )}
 
           {tab === 'settings' && (
-            <div className="space-y-5 max-w-md">
-              <h2 className="font-display text-2xl font-semibold text-[#F5F0E8]">{mt.tabSettings}</h2>
+            <div className="max-w-md space-y-6">
+              <h2 className="font-ls-serif text-2xl font-normal text-white">{mt.tabSettings}</h2>
               <div>
-                <p className="text-xs font-medium text-[#C2C8D0]">Preferred Language & RTL</p>
-                <div className="mt-2 flex gap-2">
-                  {(['en', 'fr', 'ar'] as Locale[]).map((code) => (
+                <p className="font-ls-outfit text-xs font-medium text-white/70">
+                  Preferred Language & RTL
+                </p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {(['en', 'fr', 'ar', 'zgh'] as Locale[]).map((code) => (
                     <button
                       key={code}
                       type="button"
                       onClick={() => onChangeLocale(code)}
-                      className={`cursor-pointer border px-4 py-2 text-xs uppercase ${
+                      className={`${
                         locale === code
-                          ? 'border-[#C9A661] bg-[#C9A661] text-[#0B0C0E] font-semibold'
-                          : 'border-[#2D3138] bg-[#0B0C0E] text-[#F5F0E8]'
-                      }`}
+                          ? 'loopstack-pill-btn-inverted font-semibold'
+                          : 'loopstack-pill-btn'
+                      } px-5 py-2 font-ls-outfit text-xs uppercase`}
                     >
-                      {code === 'ar' ? 'العربية' : code}
+                      {code === 'ar' ? 'العربية' : code === 'zgh' ? 'ⵜⴰⵎⴰⵣⵉⵖⵜ' : code}
                     </button>
                   ))}
                 </div>
               </div>
-              <label className="flex cursor-pointer items-center gap-2 text-xs text-[#C2C8D0]">
+              <label className="flex cursor-pointer items-center gap-2.5 font-ls-outfit text-xs text-white/75">
                 <input
                   type="checkbox"
                   checked={newsletterOptIn}
                   onChange={(e) => setNewsletterOptIn(e.target.checked)}
-                  className="accent-[#C9A661]"
+                  className="accent-[#39FF14]"
                 />
                 <span>Receive private TAZRZIT collection releases</span>
               </label>
               {notifications.length > 0 && (
-                <div className="border-t border-[#2D3138] pt-4 space-y-2">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-[#DFC080]">
+                <div className="space-y-2.5 border-t border-white/15 pt-5">
+                  <p className="font-ls-outfit text-xs font-semibold uppercase tracking-wider text-[#39FF14]">
                     Atelier Notifications
                   </p>
                   {notifications.slice(0, 5).map((n) => (
-                    <div key={n.id} className="border border-[#2D3138] bg-[#0B0C0E] p-3 text-xs">
-                      <p className="font-semibold text-[#F5F0E8]">{n.title}</p>
-                      <p className="mt-0.5 text-[#A7ADB7]">{n.message}</p>
+                    <div
+                      key={n.id}
+                      className="rounded-xl border border-white/15 bg-black p-3.5 font-ls-outfit text-xs"
+                    >
+                      <p className="font-semibold text-white">{n.title}</p>
+                      <p className="mt-0.5 text-white/60">{n.message}</p>
                     </div>
                   ))}
                 </div>
@@ -665,12 +732,16 @@ export const CustomerDashboardPage: React.FC<CustomerDashboardPageProps> = ({
           )}
 
           {tab === 'security' && (
-            <div className="space-y-6 max-w-md">
-              <h2 className="font-display text-2xl font-semibold text-[#F5F0E8]">{mt.tabSecurity}</h2>
-              <div className="border border-[#2D3138] bg-[#0B0C0E] p-4 text-xs">
-                <p className="text-[#C2C8D0]">
+            <div className="max-w-md space-y-6">
+              <h2 className="font-ls-serif text-2xl font-normal text-white">{mt.tabSecurity}</h2>
+              <div className="rounded-xl border border-white/15 bg-black p-4 font-ls-outfit text-xs">
+                <p className="text-white/75">
                   Email Verification:{' '}
-                  <span className="font-semibold text-[#DFC080]">
+                  <span
+                    className={`font-semibold ${
+                      currentUser.emailVerified ? 'text-[#39FF14]' : 'text-white'
+                    }`}
+                  >
                     {currentUser.emailVerified ? 'Verified' : 'Pending Verification'}
                   </span>
                 </p>
@@ -684,7 +755,7 @@ export const CustomerDashboardPage: React.FC<CustomerDashboardPageProps> = ({
                       const msg = await resendVerificationServer();
                       setSecurityMsg(msg);
                     }}
-                    className="mt-2 cursor-pointer text-[#DFC080] underline"
+                    className="mt-2 cursor-pointer text-[#39FF14] underline"
                   >
                     {mt.resendVerificationBtn}
                   </button>
@@ -692,13 +763,13 @@ export const CustomerDashboardPage: React.FC<CustomerDashboardPageProps> = ({
               </div>
 
               <form onSubmit={handlePasswordChange} className="space-y-3">
-                <label className="block text-xs text-[#C2C8D0]">Update Password</label>
+                <label className="block font-ls-outfit text-xs text-white/70">Update Password</label>
                 <input
                   type="password"
                   placeholder="Current password (if set)"
                   value={currentPassword}
                   onChange={(e) => setCurrentPassword(e.target.value)}
-                  className="w-full border border-[#2D3138] bg-[#0B0C0E] px-3 py-2 text-xs text-[#F5F0E8]"
+                  className="w-full rounded-xl border border-white/18 bg-black px-3.5 py-2.5 font-ls-outfit text-xs text-white placeholder:text-white/35 focus:border-white/55 focus:outline-none"
                 />
                 <input
                   type="password"
@@ -707,7 +778,7 @@ export const CustomerDashboardPage: React.FC<CustomerDashboardPageProps> = ({
                   placeholder="New password (min 8 chars)"
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
-                  className="w-full border border-[#2D3138] bg-[#0B0C0E] px-3 py-2 text-xs text-[#F5F0E8]"
+                  className="w-full rounded-xl border border-white/18 bg-black px-3.5 py-2.5 font-ls-outfit text-xs text-white placeholder:text-white/35 focus:border-white/55 focus:outline-none"
                 />
                 <input
                   type="password"
@@ -716,29 +787,28 @@ export const CustomerDashboardPage: React.FC<CustomerDashboardPageProps> = ({
                   placeholder={mt.confirmPasswordLabel}
                   value={confirmNewPassword}
                   onChange={(e) => setConfirmNewPassword(e.target.value)}
-                  className="w-full border border-[#2D3138] bg-[#0B0C0E] px-3 py-2 text-xs text-[#F5F0E8]"
+                  className="w-full rounded-xl border border-white/18 bg-black px-3.5 py-2.5 font-ls-outfit text-xs text-white placeholder:text-white/35 focus:border-white/55 focus:outline-none"
                 />
-                {securityMsg && <p className="text-xs text-[#DFC080]">{securityMsg}</p>}
-                {securityErr && <p className="text-xs text-[#E07A7A]">{securityErr}</p>}
-                <div className="flex flex-wrap gap-2">
-                  <button
+                {securityMsg && <p className="font-ls-outfit text-xs text-[#39FF14]">{securityMsg}</p>}
+                {securityErr && <p className="font-ls-outfit text-xs text-[#F5C6C6]">{securityErr}</p>}
+                <div className="flex flex-wrap gap-3 pt-1">
+                  <LoopstackPillButton
                     type="submit"
-                    className="inline-flex cursor-pointer items-center gap-1.5 border border-[#C9A661] bg-[#C9A661] px-4 py-2 text-xs font-semibold text-[#0B0C0E]"
-                  >
-                    <KeyRound className="h-3.5 w-3.5" />
-                    <span>Update Password</span>
-                  </button>
-                  <button
+                    compact
+                    icon={<KeyRound className="h-3.5 w-3.5" />}
+                    label="Update Password"
+                    showNeonDot
+                  />
+                  <LoopstackPillButton
                     type="button"
+                    compact
                     onClick={async () => {
                       if (!currentUser.email) return;
                       const msg = await forgotPasswordServer(currentUser.email);
                       setSecurityMsg(msg || mt.resetEmailSent);
                     }}
-                    className="cursor-pointer border border-[#2D3138] bg-[#1B1D22] px-4 py-2 text-xs text-[#F5F0E8]"
-                  >
-                    Send Reset Link
-                  </button>
+                    label="Send Reset Link"
+                  />
                 </div>
               </form>
             </div>

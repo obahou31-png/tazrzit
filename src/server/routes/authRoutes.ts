@@ -96,7 +96,9 @@ authRouter.post('/auth/signup', authRateLimiter, async (req: Request, res: Respo
     const passwordConfirmation =
       typeof body.passwordConfirmation === 'string' ? body.passwordConfirmation : '';
     const preferredLocale =
-      body.preferredLocale === 'fr' || body.preferredLocale === 'ar' ? body.preferredLocale : 'en';
+      body.preferredLocale === 'fr' || body.preferredLocale === 'ar' || body.preferredLocale === 'zgh'
+        ? body.preferredLocale
+        : 'en';
     const rememberMe = Boolean(body.rememberMe);
 
     if (fullName.length < 2) {
@@ -512,7 +514,10 @@ authRouter.patch('/users/me', requireAuth, async (req: AuthRequest, res: Respons
     const phone =
       typeof body.phone === 'string' ? body.phone.trim().slice(0, 40) : req.authUser!.phone;
     const preferredLocale =
-      body.preferredLocale === 'fr' || body.preferredLocale === 'ar' || body.preferredLocale === 'en'
+      body.preferredLocale === 'fr' ||
+      body.preferredLocale === 'ar' ||
+      body.preferredLocale === 'zgh' ||
+      body.preferredLocale === 'en'
         ? body.preferredLocale
         : req.authUser!.preferredLocale;
     const newsletterOptIn =

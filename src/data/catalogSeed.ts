@@ -4,6 +4,33 @@ import {
   CouponRecord,
   MarketplaceProduct,
 } from '../types/marketplace';
+import {
+  resolveCategoryZgh,
+  resolveCollectionZgh,
+  resolveProductZgh,
+} from './tamazightCatalog';
+
+type RawLocalizedText = { en: string; fr: string; ar: string; zgh?: string };
+type RawCategorySeed = Omit<CategoryRecord, 'name' | 'description'> & {
+  name: RawLocalizedText;
+  description: RawLocalizedText;
+};
+type RawCollectionSeed = Omit<CollectionRecord, 'name' | 'description'> & {
+  name: RawLocalizedText;
+  description: RawLocalizedText;
+};
+type RawProductSeed = Omit<
+  MarketplaceProduct,
+  'title' | 'subtitle' | 'description' | 'silverPurity' | 'dimensionsSummary' | 'origin' | 'craftsmanshipNote'
+> & {
+  title: RawLocalizedText;
+  subtitle: RawLocalizedText;
+  description: RawLocalizedText;
+  silverPurity: RawLocalizedText;
+  dimensionsSummary: RawLocalizedText;
+  origin: RawLocalizedText;
+  craftsmanshipNote: RawLocalizedText;
+};
 
 export const IMG_RING = '/src/assets/images/tazrzit_amazigh_ring_1797540786873.jpg';
 export const IMG_CUFF = '/src/assets/images/tazrzit_amazigh_cuff_1797540786854.jpg';
@@ -34,7 +61,7 @@ export const IMG_PDF_18 = '/src/assets/images/pdf/page_18.jpg';
 export const IMG_PDF_19 = '/src/assets/images/pdf/page_19.jpg';
 export const IMG_PDF_20 = '/src/assets/images/pdf/page_20.jpg';
 
-export const CURATED_CATEGORIES: CategoryRecord[] = [
+const BASE_CATEGORIES: RawCategorySeed[] = [
   {
     id: 'cat_rings',
     slug: 'rings',
@@ -133,7 +160,7 @@ export const CURATED_CATEGORIES: CategoryRecord[] = [
   },
 ];
 
-export const CURATED_COLLECTIONS: CollectionRecord[] = [
+const BASE_COLLECTIONS: RawCollectionSeed[] = [
   {
     id: 'col_tiznit',
     slug: 'tiznit-sovereign',
@@ -223,7 +250,7 @@ export const CURATED_COUPONS: CouponRecord[] = [
   },
 ];
 
-export const CURATED_CATALOG_PRODUCTS: MarketplaceProduct[] = [
+const BASE_CATALOG_PRODUCTS: RawProductSeed[] = [
   {
     id: 'takhwimt-tiznit',
     sku: 'TZ-RNG-019',
@@ -1869,4 +1896,50 @@ export const CURATED_CATALOG_PRODUCTS: MarketplaceProduct[] = [
     seoDescription: 'Antique-patina Moroccan Amazigh Taounza silver crown with ruby and emerald cabochons.',
   },
 ];
+
+export const CURATED_CATEGORIES: CategoryRecord[] = BASE_CATEGORIES.map((cat) => {
+  const zgh = resolveCategoryZgh(cat.slug, cat.name.en, cat.description.en);
+  return {
+    ...cat,
+    name: { ...cat.name, zgh: cat.name.zgh || zgh.name },
+    description: { ...cat.description, zgh: cat.description.zgh || zgh.description },
+  };
+});
+
+export const CURATED_COLLECTIONS: CollectionRecord[] = BASE_COLLECTIONS.map((col) => {
+  const zgh = resolveCollectionZgh(col.slug, col.name.en, col.description.en);
+  return {
+    ...col,
+    name: { ...col.name, zgh: col.name.zgh || zgh.name },
+    description: { ...col.description, zgh: col.description.zgh || zgh.description },
+  };
+});
+
+export const CURATED_CATALOG_PRODUCTS: MarketplaceProduct[] = BASE_CATALOG_PRODUCTS.map((prod) => {
+  const zgh = resolveProductZgh(prod.id, {
+    title: prod.title.en,
+    subtitle: prod.subtitle.en,
+    description: prod.description.en,
+    silverPurity: prod.silverPurity.en,
+    dimensionsSummary: prod.dimensionsSummary.en,
+    origin: prod.origin.en,
+    craftsmanshipNote: prod.craftsmanshipNote.en,
+  });
+  return {
+    ...prod,
+    title: { ...prod.title, zgh: prod.title.zgh || zgh.title },
+    subtitle: { ...prod.subtitle, zgh: prod.subtitle.zgh || zgh.subtitle },
+    description: { ...prod.description, zgh: prod.description.zgh || zgh.description },
+    silverPurity: { ...prod.silverPurity, zgh: prod.silverPurity.zgh || zgh.silverPurity },
+    dimensionsSummary: {
+      ...prod.dimensionsSummary,
+      zgh: prod.dimensionsSummary.zgh || zgh.dimensionsSummary,
+    },
+    origin: { ...prod.origin, zgh: prod.origin.zgh || zgh.origin },
+    craftsmanshipNote: {
+      ...prod.craftsmanshipNote,
+      zgh: prod.craftsmanshipNote.zgh || zgh.craftsmanshipNote,
+    },
+  };
+});
 

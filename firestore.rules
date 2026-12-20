@@ -46,10 +46,11 @@ service cloud.firestore {
     function isValidLocalizedMap(m, maxLen) {
       return m is map &&
         m.keys().hasAll(['en', 'fr', 'ar']) &&
-        m.keys().hasOnly(['en', 'fr', 'ar']) &&
+        m.keys().hasOnly(['en', 'fr', 'ar', 'zgh']) &&
         m.en is string && m.en.size() <= maxLen &&
         m.fr is string && m.fr.size() <= maxLen &&
-        m.ar is string && m.ar.size() <= maxLen;
+        m.ar is string && m.ar.size() <= maxLen &&
+        (!('zgh' in m) || (m.zgh is string && m.zgh.size() <= maxLen));
     }
 
     function isValidStringArray(arr, maxCount, maxItemLen) {
@@ -215,7 +216,7 @@ service cloud.firestore {
         data.email is string && data.email.size() >= 5 && data.email.size() <= 160 &&
         data.fullName is string && data.fullName.size() <= 120 &&
         data.phone is string && data.phone.size() <= 40 &&
-        data.preferredLocale in ['en', 'fr', 'ar'] &&
+        data.preferredLocale in ['en', 'fr', 'ar', 'zgh'] &&
         data.newsletterOptIn is bool &&
         data.role in ['customer', 'admin'] &&
         data.createdAt is timestamp &&

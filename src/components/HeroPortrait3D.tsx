@@ -48,6 +48,14 @@ const COPY: Record<
     pauseSpin: 'إيقاف التدوير',
     resetView: 'إعادة ضبط العرض',
   },
+  zgh: {
+    badge: 'ⴰⵙⴽⵏ 3D · ⵜⵉⵣⵏⵉⵜ',
+    title: 'ⵜⴰⵡⵏⵣⴰ ⵜⴰⴳⵍⴷⴰⵏⵜ ⵜⴰⵎⴰⵣⵉⵖⵜ',
+    hint: 'ⵣⵣⵓⵖⵔ ⵉ ⵓⵙⵓⵜⵍ 3D',
+    autoSpin: 'ⴰⵙⵓⵜⵍ ⴰⵡⵓⵔⵎⴰⵏ 3D',
+    pauseSpin: 'ⵙⴱⴷⴷ ⴰⵙⵓⵜⵍ',
+    resetView: 'ⴰⵍⵙ ⴰⵙⴽⵏ 3D',
+  },
 };
 
 function detectSoftwareGl(): boolean {
@@ -682,8 +690,8 @@ export const HeroPortrait3D: React.FC<HeroPortrait3DProps> = ({
 
       {/* Top Static Badge & Minimal Controls (no backdrop-blur over WebGL) */}
       <div className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between gap-2 p-3">
-        <span className="inline-flex items-center gap-1.5 border border-[#C9A661]/55 bg-[#0B0C0E]/90 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-widest text-[#DFC080]">
-          <Box className="h-3 w-3 text-[#C9A661]" aria-hidden="true" />
+        <span className="apple-glass-webgl inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[10px] font-semibold uppercase tracking-widest text-white">
+          <Box className="h-3 w-3" aria-hidden="true" />
           <span>{t.badge}</span>
         </span>
 
@@ -693,7 +701,7 @@ export const HeroPortrait3D: React.FC<HeroPortrait3DProps> = ({
             onClick={() => setAutoSpin((prev) => !prev)}
             aria-label={autoSpin ? t.pauseSpin : t.autoSpin}
             title={autoSpin ? t.pauseSpin : t.autoSpin}
-            className="flex h-8 w-8 cursor-pointer items-center justify-center border border-[#C9A661]/55 bg-[#0B0C0E]/90 text-[#F5F0E8] transition-colors hover:border-[#DFC080] hover:text-[#DFC080]"
+            className="apple-glass-webgl flex h-8 w-8 cursor-pointer items-center justify-center rounded-full"
           >
             {autoSpin ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
           </button>
@@ -702,9 +710,9 @@ export const HeroPortrait3D: React.FC<HeroPortrait3DProps> = ({
             onClick={handleResetView}
             aria-label={t.resetView}
             title={t.resetView}
-            className="flex h-8 w-8 cursor-pointer items-center justify-center border border-[#C9A661]/55 bg-[#0B0C0E]/90 text-[#F5F0E8] transition-colors hover:border-[#DFC080] hover:text-[#DFC080]"
+            className="apple-glass-webgl flex h-8 w-8 cursor-pointer items-center justify-center rounded-full"
           >
-            <RotateCcw className="h-3.5 w-3.5 text-[#C9A661]" />
+            <RotateCcw className="h-3.5 w-3.5" />
           </button>
         </div>
       </div>
@@ -724,7 +732,7 @@ export const HeroPortrait3D: React.FC<HeroPortrait3DProps> = ({
             <button
               type="button"
               onClick={onExploreHeritage}
-              className="pointer-events-auto shrink-0 cursor-pointer border border-[#C9A661]/70 bg-[#131518] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#DFC080] hover:bg-[#C9A661] hover:text-[#0B0C0E]"
+              className="apple-glass-webgl pointer-events-auto shrink-0 cursor-pointer rounded-full px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-white"
             >
               3D
             </button>

@@ -1,4 +1,4 @@
-export type Locale = 'en' | 'fr' | 'ar';
+export type Locale = 'en' | 'fr' | 'ar' | 'zgh';
 
 export type JewelryCategory = 'ring' | 'bracelet';
 
@@ -63,6 +63,7 @@ export interface LocalizedText {
   en: string;
   fr: string;
   ar: string;
+  zgh: string;
 }
 
 export interface JewelryPiece {

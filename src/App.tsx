@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { Component, type ErrorInfo, type ReactNode, useCallback, useEffect, useState } from 'react';
 import { onAuthStateChanged, signOut } from 'firebase/auth';
 import { AboutPage, ContactPage } from './components/AboutAndContactPages';
 import { AdminDashboardPage } from './components/AdminDashboardPage';
@@ -6,14 +6,17 @@ import { AtelierBagDrawer } from './components/AtelierBagDrawer';
 import { formatAppliedSummary } from './components/AtelierShowcase';
 import { AuthPage } from './components/AuthPage';
 import {
+  CATEGORIES_BG_VIDEO_URL,
   CategoriesPage,
   CollectionsPage,
 } from './components/CategoriesAndCollectionsPages';
 import { CheckoutPage } from './components/CheckoutPage';
 import { CustomerDashboardPage } from './components/CustomerDashboardPage';
 import { HomePage } from './components/HomePage';
+import { LoopstackAtmosphere } from './components/LoopstackPrimitives';
 import { MarketplaceFooter } from './components/MarketplaceFooter';
 import { MarketplaceHeader } from './components/MarketplaceHeader';
+import { NotFound404Page } from './components/NotFound404Page';
 import { ProductDetailsPage } from './components/ProductDetailsPage';
 import { QuickViewModal } from './components/QuickViewModal';
 import { ShopPage } from './components/ShopPage';
@@ -73,26 +76,114 @@ function readStoredJson<T>(key: string, fallback: T): T {
   }
 }
 
+function resolveRouteFromUrl(catalogProducts: MarketplaceProduct[]): {
+  route: PageRoute;
+  product?: MarketplaceProduct;
+} {
+  if (typeof window === 'undefined') return { route: 'shop' };
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('error') === '404' || params.get('notfound') === '1') {
+    return { route: 'not-found' };
+  }
+  const cleanPath = window.location.pathname.replace(/\/+$/, '').toLowerCase() || '/';
+  switch (cleanPath) {
+    case '/':
+    case '/shop':
+      return { route: 'shop' };
+    case '/home':
+      return { route: 'home' };
+    case '/categories':
+      return { route: 'categories' };
+    case '/collections':
+      return { route: 'collections' };
+    case '/about':
+      return { route: 'about' };
+    case '/contact':
+      return { route: 'contact' };
+    case '/auth':
+    case '/login':
+      return { route: 'auth' };
+    case '/checkout':
+      return { route: 'checkout' };
+    case '/dashboard':
+    case '/account':
+      return { route: 'dashboard' };
+    case '/admin':
+      return { route: 'admin' };
+    case '/product':
+      return { route: 'product' };
+    default: {
+      if (cleanPath.startsWith('/product/')) {
+        const slug = decodeURIComponent(cleanPath.slice('/product/'.length));
+        const match = catalogProducts.find(
+          (p) => p.slug.toLowerCase() === slug || p.id.toLowerCase() === slug
+        );
+        return match ? { route: 'product', product: match } : { route: 'not-found' };
+      }
+      return { route: 'not-found' };
+    }
+  }
+}
+
+class RouteErrorBoundary extends Component<
+  { fallback: (resetError: () => void) => ReactNode; children: ReactNode },
+  { hasError: boolean }
+> {
+  state = { hasError: false };
+
+  static getDerivedStateFromError(): { hasError: boolean } {
+    return { hasError: true };
+  }
+
+  componentDidCatch(err: Error, info: ErrorInfo) {
+    console.error('TAZRZIT route error boundary caught:', err, info);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return this.props.fallback(() => this.setState({ hasError: false }));
+    }
+    return this.props.children;
+  }
+}
+
 export default function App() {
   const [locale, setLocale] = useState<Locale>(() => {
     const saved = window.localStorage.getItem(STORAGE_LOCALE_KEY);
-    return saved === 'fr' || saved === 'ar' || saved === 'en' ? saved : 'en';
+    return saved === 'fr' || saved === 'ar' || saved === 'zgh' || saved === 'en' ? saved : 'en';
   });
-
-  // Shop / Products is the default landing page
-  const [activeRoute, setActiveRoute] = useState<PageRoute>('shop');
-  const [selectedCategory, setSelectedCategory] = useState<string>('all');
-  const [selectedCollection, setSelectedCollection] = useState<string>('all');
 
   // Catalog State
   const [products, setProducts] = useState<MarketplaceProduct[]>(CURATED_CATALOG_PRODUCTS);
   const [categories, setCategories] = useState<CategoryRecord[]>(CURATED_CATEGORIES);
   const [collections, setCollections] = useState<CollectionRecord[]>(CURATED_COLLECTIONS);
 
+  const [initialResolved] = useState(() => resolveRouteFromUrl(CURATED_CATALOG_PRODUCTS));
+
+  // Shop / Products is the default landing page; unknown paths show 404
+  const [activeRoute, setActiveRouteState] = useState<PageRoute>(initialResolved.route);
+  const [selectedCategory, setSelectedCategory] = useState<string>('all');
+  const [selectedCollection, setSelectedCollection] = useState<string>('all');
+
   const [activeProduct, setActiveProduct] = useState<MarketplaceProduct>(
-    CURATED_CATALOG_PRODUCTS[0]
+    initialResolved.product || CURATED_CATALOG_PRODUCTS[0]
   );
   const [quickViewProduct, setQuickViewProduct] = useState<MarketplaceProduct | null>(null);
+
+  const setActiveRoute = useCallback((route: PageRoute, productSlug?: string) => {
+    setActiveRouteState(route);
+    if (typeof window !== 'undefined' && route !== 'not-found') {
+      const targetPath =
+        route === 'shop'
+          ? '/'
+          : route === 'product' && productSlug
+            ? `/product/${encodeURIComponent(productSlug)}`
+            : `/${route}`;
+      if (window.location.pathname !== targetPath || window.location.search) {
+        window.history.pushState({ route }, '', targetPath);
+      }
+    }
+  }, []);
 
   // Auth State (PostgreSQL session or Firebase Google Auth)
   const [currentUser, setCurrentUser] = useState<AuthenticatedUser | null>(null);
@@ -150,11 +241,31 @@ export default function App() {
     setCategories(data.categories);
     setCollections(data.collections);
     setActiveProduct((prev) => data.products.find((p) => p.id === prev.id) || data.products[0]);
+
+    const recheck = resolveRouteFromUrl(data.products);
+    if (window.location.pathname.toLowerCase().startsWith('/product/')) {
+      if (recheck.product) {
+        setActiveProduct(recheck.product);
+        setActiveRouteState('product');
+      } else {
+        setActiveRouteState('not-found');
+      }
+    }
   }, []);
 
   useEffect(() => {
     void refreshCatalog();
   }, [refreshCatalog]);
+
+  useEffect(() => {
+    const onPopState = () => {
+      const resolved = resolveRouteFromUrl(products);
+      if (resolved.product) setActiveProduct(resolved.product);
+      setActiveRouteState(resolved.route);
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, [products]);
 
   const hydrateAuthenticatedUserData = useCallback(
     async (user: AuthenticatedUser) => {
@@ -371,7 +482,7 @@ export default function App() {
 
   const handleViewProduct = (product: MarketplaceProduct) => {
     setActiveProduct(product);
-    setActiveRoute('product');
+    setActiveRoute('product', product.slug);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -396,8 +507,66 @@ export default function App() {
       defaultWideBand: activeProduct.defaultWideBand,
     };
 
+  const isLoopstackPage = activeRoute !== 'home';
+
+  const render404Page = (onRecover?: () => void) => (
+    <>
+      <NotFound404Page
+        locale={locale}
+        isSignedIn={Boolean(currentUser)}
+        onNavigate={(route) => {
+          onRecover?.();
+          setActiveRoute(route);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+        onSelectCategory={(slug) => {
+          onRecover?.();
+          setSelectedCategory(slug);
+          setSelectedCollection('all');
+          setActiveRoute('shop');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+        onSelectCollection={(slug) => {
+          onRecover?.();
+          setSelectedCollection(slug);
+          setSelectedCategory('all');
+          setActiveRoute('shop');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+        onOpenSizeGuide={(cat) => handleOpenSizeGuide(cat)}
+      />
+      <SizeGuideModal
+        isOpen={isModalOpen}
+        locale={locale}
+        initialCategory={modalInitialCategory}
+        pxPerMm={pxPerMm}
+        onChangePxPerMm={setPxPerMm}
+        onResetCalibration={() => setPxPerMm(DEFAULT_PX_PER_MM)}
+        onClose={() => setIsModalOpen(false)}
+        onApplySize={handleApplySize}
+      />
+    </>
+  );
+
+  if (activeRoute === 'not-found') {
+    return render404Page();
+  }
+
   return (
-    <div className="flex min-h-screen flex-col bg-[#0B0C0E] text-[#F5F0E8]">
+    <RouteErrorBoundary fallback={(resetError) => render404Page(resetError)}>
+    <div
+      data-loopstack-shell={isLoopstackPage ? '' : undefined}
+      className={`relative flex min-h-screen flex-col ${
+        isLoopstackPage ? 'bg-[#000000] text-[#ffffff]' : 'bg-[#0B0C0E] text-[#F5F0E8]'
+      }`}
+    >
+      <LoopstackAtmosphere
+        active={isLoopstackPage}
+        locale={locale}
+        backgroundVideoUrl={activeRoute === 'categories' ? CATEGORIES_BG_VIDEO_URL : undefined}
+        fullScreenVideo={activeRoute === 'categories'}
+      />
+
       <MarketplaceHeader
         locale={locale}
         onChangeLocale={setLocale}
@@ -409,9 +578,10 @@ export default function App() {
         isSignedIn={Boolean(currentUser)}
         isAdmin={isAdmin}
         onOpenBag={() => setIsBagOpen(true)}
+        loopstackMode={isLoopstackPage}
       />
 
-      <div className="flex-1">
+      <div className="relative z-10 flex-1">
         {activeRoute === 'shop' && (
           <ShopPage
             locale={locale}
@@ -597,6 +767,7 @@ export default function App() {
         locale={locale}
         onNavigate={setActiveRoute}
         onOpenSizeGuide={() => handleOpenSizeGuide('ring')}
+        loopstackMode={isLoopstackPage}
       />
 
       {/* Quick View Modal */}
@@ -652,5 +823,6 @@ export default function App() {
         appliedSize={appliedSizes[whatsappPiece.id]}
       />
     </div>
+    </RouteErrorBoundary>
   );
 }

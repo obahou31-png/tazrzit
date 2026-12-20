@@ -28,6 +28,11 @@ import {
   ShippingMethod,
 } from '../types/marketplace';
 import { Locale } from '../types/sizing';
+import {
+  LoopstackEditorialBar,
+  LoopstackPillButton,
+  LoopstackWordReveal,
+} from './LoopstackPrimitives';
 
 interface CheckoutPageProps {
   locale: Locale;
@@ -222,57 +227,57 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
 
   if (confirmedOrder) {
     return (
-      <main className="mx-auto max-w-2xl px-4 py-14">
-        <div className="border border-[#C9A661] bg-[#131518] p-8">
-          <div className="inline-flex items-center gap-2 text-sm font-semibold text-[#DFC080]">
+      <main className="mx-auto max-w-2xl px-4 py-16">
+        <div className="rounded-2xl border border-white/20 bg-black/85 p-8">
+          <div className="inline-flex items-center gap-2 font-ls-outfit text-sm font-medium text-[#39FF14]">
             <Check className="h-5 w-5" />
             <span>{mt.orderConfirmedTitle}</span>
           </div>
-          <h1 className="font-display mt-3 text-3xl font-semibold text-[#F5F0E8]">
-            {mt.orderNumberLabel}: <span className="font-data text-[#DFC080]">{confirmedOrder.orderNumber}</span>
+          <h1 className="font-ls-serif mt-3 text-3xl font-normal text-white">
+            {mt.orderNumberLabel}: <span className="font-data text-[#39FF14]">{confirmedOrder.orderNumber}</span>
           </h1>
-          <p className="mt-2 text-sm text-[#D9C8AD]">{mt.orderConfirmedSubtitle}</p>
+          <p className="mt-2 font-ls-outfit text-sm text-white/70">{mt.orderConfirmedSubtitle}</p>
 
-          <dl className="mt-6 grid grid-cols-2 gap-4 border-t border-[#2D3138] pt-4 text-xs">
+          <dl className="mt-6 grid grid-cols-2 gap-4 border-t border-white/15 pt-5 font-ls-outfit text-xs">
             <div>
-              <dt className="text-[#8E95A0]">{mt.cityLabel}</dt>
-              <dd className="mt-0.5 font-medium text-[#F5F0E8]">{confirmedOrder.city}</dd>
+              <dt className="text-white/45">{mt.cityLabel}</dt>
+              <dd className="mt-0.5 font-medium text-white">{confirmedOrder.city}</dd>
             </div>
             <div>
-              <dt className="text-[#8E95A0]">{mt.totalLabel}</dt>
-              <dd className="font-data mt-0.5 font-semibold text-[#DFC080]">
+              <dt className="text-white/45">{mt.totalLabel}</dt>
+              <dd className="font-data mt-0.5 font-semibold text-white">
                 {formatMad(confirmedOrder.totalMad, locale)}
               </dd>
             </div>
             <div>
-              <dt className="text-[#8E95A0]">{mt.paymentMethodTitle}</dt>
-              <dd className="mt-0.5 font-medium text-[#F5F0E8]">
+              <dt className="text-white/45">{mt.paymentMethodTitle}</dt>
+              <dd className="mt-0.5 font-medium text-white">
                 {mt.paymentMethods[confirmedOrder.paymentMethod].label}
               </dd>
             </div>
             <div>
-              <dt className="text-[#8E95A0]">Status</dt>
-              <dd className="mt-0.5 font-medium text-[#DFC080]">
+              <dt className="text-white/45">Status</dt>
+              <dd className="mt-0.5 font-medium text-[#39FF14]">
                 {mt.orderStatuses[confirmedOrder.status]}
               </dd>
             </div>
           </dl>
 
           <div className="mt-8 flex flex-wrap gap-3">
-            <button
+            <LoopstackPillButton
               type="button"
+              compact
               onClick={() => onNavigate('dashboard')}
-              className="cursor-pointer border border-[#C9A661] bg-[#C9A661] px-5 py-3 text-xs font-semibold uppercase tracking-wider text-[#0B0C0E] hover:bg-[#DFC080]"
-            >
-              {mt.trackOrderBtn}
-            </button>
-            <button
+              label={mt.trackOrderBtn}
+              showNeonDot
+            />
+            <LoopstackPillButton
               type="button"
+              compact
+              inverted
               onClick={() => onNavigate('shop')}
-              className="cursor-pointer border border-[#2D3138] bg-[#1B1D22] px-5 py-3 text-xs font-medium text-[#F5F0E8]"
-            >
-              {mt.returnToShop}
-            </button>
+              label={mt.returnToShop}
+            />
           </div>
         </div>
       </main>
@@ -281,98 +286,112 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
 
   if (items.length === 0) {
     return (
-      <main className="mx-auto max-w-xl px-4 py-16 text-center">
-        <div className="border border-[#2D3138] bg-[#131518] p-10">
-          <h1 className="font-display text-3xl font-semibold text-[#F5F0E8]">
-            {mt.emptyCartTitle}
-          </h1>
-          <p className="mt-2 text-sm text-[#C2C8D0]">{mt.emptyCartBody}</p>
-          <button
-            type="button"
-            onClick={() => onNavigate('shop')}
-            className="mt-6 cursor-pointer border border-[#C9A661] bg-[#C9A661] px-6 py-3 text-xs font-semibold uppercase tracking-wider text-[#0B0C0E]"
-          >
-            {mt.returnToShop}
-          </button>
+      <main className="mx-auto max-w-xl px-4 py-20 text-center">
+        <div className="rounded-2xl border border-white/18 bg-black/85 p-10">
+          <LoopstackWordReveal
+            as="h1"
+            text={mt.emptyCartTitle}
+            className="font-ls-serif text-3xl font-normal text-white"
+          />
+          <p className="mt-3 font-ls-outfit text-sm text-white/65">{mt.emptyCartBody}</p>
+          <div className="mt-7 flex justify-center">
+            <LoopstackPillButton
+              type="button"
+              onClick={() => onNavigate('shop')}
+              label={mt.returnToShop}
+              showNeonDot
+            />
+          </div>
         </div>
       </main>
     );
   }
 
   return (
-    <main className="mx-auto max-w-7xl px-4 pb-16 pt-8 sm:px-6 lg:px-8">
-      <h1 className="font-display border-b border-[#2D3138] pb-4 text-3xl font-semibold text-[#F5F0E8] sm:text-4xl">
-        {mt.checkoutTitle}
-      </h1>
+    <main className="mx-auto max-w-7xl px-4 pb-16 pt-12 sm:px-6 lg:px-8">
+      <div className="text-center">
+        <LoopstackWordReveal
+          as="h1"
+          text={mt.checkoutTitle}
+          className="font-ls-serif text-4xl font-normal leading-[1.15] tracking-[-0.015em] text-white sm:text-5xl"
+        />
+        <LoopstackEditorialBar
+          leftLabel={mt.orderSummaryTitle}
+          rightLabel="Insured Atelier Dispatch"
+          className="mt-8 text-start"
+        />
+      </div>
 
       {(!currentUser || !currentUser.emailVerified) && (
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border border-[#C9A661] bg-[#171615] p-5">
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#39FF14]/45 bg-black/90 p-5">
           <div className="flex items-start gap-3">
-            <ShieldCheck className="mt-0.5 h-5 w-5 text-[#DFC080]" />
+            <span className="apple-glass-squircle flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px]" aria-hidden="true">
+              <ShieldCheck className="h-4 w-4 text-[#39FF14]" />
+            </span>
             <div>
-              <p className="text-sm font-semibold text-[#F5F0E8]">
+              <p className="font-ls-outfit text-sm font-medium text-white">
                 {!currentUser ? mt.signInTitle : mt.verifyEmailBannerTitle}
               </p>
-              <p className="mt-1 text-xs text-[#D9C8AD]">{mt.verifyEmailBannerBody}</p>
+              <p className="mt-1 font-ls-outfit text-xs text-white/65">{mt.verifyEmailBannerBody}</p>
             </div>
           </div>
-          <button
+          <LoopstackPillButton
             type="button"
+            compact
             onClick={() => onNavigate('auth')}
-            className="cursor-pointer border border-[#C9A661] bg-[#C9A661] px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-[#0B0C0E]"
-          >
-            {!currentUser ? mt.navSignIn : mt.refreshVerificationBtn}
-          </button>
+            label={!currentUser ? mt.navSignIn : mt.refreshVerificationBtn}
+            showNeonDot
+          />
         </div>
       )}
 
       <form onSubmit={handlePlaceOrder} className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12">
         {/* Left: Shipping, Delivery & Payment */}
-        <div className="space-y-6 lg:col-span-7">
+        <div className="space-y-6 lg:col-span-7 font-ls-outfit">
           {/* Customer & Destination */}
-          <div className="border border-[#2D3138] bg-[#131518] p-6">
-            <h2 className="font-display text-2xl font-semibold text-[#F5F0E8]">
+          <div className="rounded-2xl border border-white/18 bg-black/80 p-6">
+            <h2 className="font-ls-serif text-2xl font-normal text-white">
               {mt.shippingAddressTitle}
             </h2>
 
-            <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label className="block text-xs text-[#C2C8D0]">{mt.fullNameLabel}</label>
+                <label className="block text-xs text-white/65">{mt.fullNameLabel}</label>
                 <input
                   type="text"
                   required
                   value={customerName}
                   onChange={(e) => setCustomerName(e.target.value)}
-                  className="mt-1 w-full border border-[#2D3138] bg-[#0B0C0E] px-3 py-2.5 text-sm text-[#F5F0E8]"
+                  className="mt-1.5 w-full rounded-xl border border-white/18 bg-black px-4 py-2.5 text-sm text-white focus:border-white focus:outline-none"
                 />
               </div>
               <div>
-                <label className="block text-xs text-[#C2C8D0]">{mt.emailLabel}</label>
+                <label className="block text-xs text-white/65">{mt.emailLabel}</label>
                 <input
                   type="email"
                   required
                   value={customerEmail}
                   onChange={(e) => setCustomerEmail(e.target.value)}
-                  className="mt-1 w-full border border-[#2D3138] bg-[#0B0C0E] px-3 py-2.5 text-sm text-[#F5F0E8]"
+                  className="mt-1.5 w-full rounded-xl border border-white/18 bg-black px-4 py-2.5 text-sm text-white focus:border-white focus:outline-none"
                 />
               </div>
               <div>
-                <label className="block text-xs text-[#C2C8D0]">{mt.phoneLabel}</label>
+                <label className="block text-xs text-white/65">{mt.phoneLabel}</label>
                 <input
                   type="tel"
                   required
                   placeholder="+212 6..."
                   value={customerPhone}
                   onChange={(e) => setCustomerPhone(e.target.value)}
-                  className="mt-1 w-full border border-[#2D3138] bg-[#0B0C0E] px-3 py-2.5 text-sm text-[#F5F0E8]"
+                  className="mt-1.5 w-full rounded-xl border border-white/18 bg-black px-4 py-2.5 text-sm text-white focus:border-white focus:outline-none"
                 />
               </div>
               <div>
-                <label className="block text-xs text-[#C2C8D0]">{mt.cityLabel}</label>
+                <label className="block text-xs text-white/65">{mt.cityLabel}</label>
                 <select
                   value={city}
                   onChange={(e) => setCity(e.target.value)}
-                  className="mt-1 w-full border border-[#2D3138] bg-[#0B0C0E] px-3 py-2.5 text-sm text-[#F5F0E8]"
+                  className="mt-1.5 w-full rounded-xl border border-white/18 bg-black px-4 py-2.5 text-sm text-white focus:border-white focus:outline-none"
                 >
                   {MOROCCAN_CITIES.map((c) => (
                     <option key={c} value={c}>
@@ -384,31 +403,33 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
             </div>
 
             <div className="mt-4">
-              <label className="block text-xs text-[#C2C8D0]">{mt.addressLineLabel}</label>
+              <label className="block text-xs text-white/65">{mt.addressLineLabel}</label>
               <input
                 type="text"
                 required
                 value={addressLine}
                 onChange={(e) => setAddressLine(e.target.value)}
-                className="mt-1 w-full border border-[#2D3138] bg-[#0B0C0E] px-3 py-2.5 text-sm text-[#F5F0E8]"
+                className="mt-1.5 w-full rounded-xl border border-white/18 bg-black px-4 py-2.5 text-sm text-white focus:border-white focus:outline-none"
               />
             </div>
 
             <div className="mt-4">
-              <label className="block text-xs text-[#C2C8D0]">{mt.deliveryInstructionsLabel}</label>
+              <label className="block text-xs text-white/65">{mt.deliveryInstructionsLabel}</label>
               <input
                 type="text"
                 value={deliveryInstructions}
                 onChange={(e) => setDeliveryInstructions(e.target.value)}
-                className="mt-1 w-full border border-[#2D3138] bg-[#0B0C0E] px-3 py-2.5 text-sm text-[#F5F0E8]"
+                className="mt-1.5 w-full rounded-xl border border-white/18 bg-black px-4 py-2.5 text-sm text-white focus:border-white focus:outline-none"
               />
             </div>
           </div>
 
           {/* Shipping Method */}
-          <div className="border border-[#2D3138] bg-[#131518] p-6">
-            <h2 className="font-display flex items-center gap-2 text-2xl font-semibold text-[#F5F0E8]">
-              <Truck className="h-5 w-5 text-[#C9A661]" />
+          <div className="rounded-2xl border border-white/18 bg-black/80 p-6">
+            <h2 className="font-ls-serif flex items-center gap-2.5 text-2xl font-normal text-white">
+              <span className="apple-glass-squircle flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px]" aria-hidden="true">
+                <Truck className="h-4 w-4 text-[#39FF14]" />
+              </span>
               <span>{mt.shippingMethodTitle}</span>
             </h2>
 
@@ -419,10 +440,10 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                 return (
                   <label
                     key={key}
-                    className={`flex cursor-pointer items-center justify-between gap-4 border p-4 ${
+                    className={`flex cursor-pointer items-center justify-between gap-4 rounded-xl border p-4 transition-colors ${
                       shippingMethod === key
-                        ? 'border-[#C9A661] bg-[#1B1D22]'
-                        : 'border-[#2D3138] bg-[#0B0C0E]'
+                        ? 'border-white bg-white/5'
+                        : 'border-white/15 bg-black hover:border-white/35'
                     }`}
                   >
                     <div className="flex items-center gap-3">
@@ -431,14 +452,14 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                         name="shippingMethod"
                         checked={shippingMethod === key}
                         onChange={() => setShippingMethod(key)}
-                        className="accent-[#C9A661]"
+                        className="accent-[#39FF14]"
                       />
                       <div>
-                        <p className="text-xs font-semibold text-[#F5F0E8]">{info.label}</p>
-                        <p className="text-[11px] text-[#A7ADB7]">{info.eta}</p>
+                        <p className="text-xs font-medium text-white">{info.label}</p>
+                        <p className="text-[11px] text-white/50">{info.eta}</p>
                       </div>
                     </div>
-                    <span className="font-data text-xs font-semibold text-[#DFC080]">
+                    <span className="font-data text-xs font-semibold text-[#39FF14]">
                       {isFree ? 'FREE' : formatMad(info.costMad, locale)}
                     </span>
                   </label>
@@ -448,8 +469,8 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
           </div>
 
           {/* Payment Method */}
-          <div className="border border-[#2D3138] bg-[#131518] p-6">
-            <h2 className="font-display text-2xl font-semibold text-[#F5F0E8]">
+          <div className="rounded-2xl border border-white/18 bg-black/80 p-6">
+            <h2 className="font-ls-serif text-2xl font-normal text-white">
               {mt.paymentMethodTitle}
             </h2>
 
@@ -459,10 +480,10 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                 return (
                   <label
                     key={method}
-                    className={`flex cursor-pointer items-start gap-3 border p-4 ${
+                    className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition-colors ${
                       paymentMethod === method
-                        ? 'border-[#C9A661] bg-[#1B1D22]'
-                        : 'border-[#2D3138] bg-[#0B0C0E]'
+                        ? 'border-white bg-white/5'
+                        : 'border-white/15 bg-black hover:border-white/35'
                     }`}
                   >
                     <input
@@ -470,18 +491,18 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                       name="paymentMethod"
                       checked={paymentMethod === method}
                       onChange={() => setPaymentMethod(method)}
-                      className="mt-1 accent-[#C9A661]"
+                      className="mt-1 accent-[#39FF14]"
                     />
                     <div>
-                      <p className="text-xs font-semibold text-[#F5F0E8]">{info.label}</p>
-                      <p className="mt-0.5 text-[11px] text-[#A7ADB7]">{info.desc}</p>
+                      <p className="text-xs font-medium text-white">{info.label}</p>
+                      <p className="mt-0.5 text-[11px] text-white/50">{info.desc}</p>
                     </div>
                   </label>
                 );
               })}
             </div>
 
-            <div className="mt-4 border border-[#2D3138] bg-[#0B0C0E] p-3 text-xs text-[#D9C8AD]">
+            <div className="mt-4 rounded-xl border border-white/15 bg-black p-3.5 text-xs text-white/70">
               {paymentMethod === 'cash_on_delivery'
                 ? mt.codNotice
                 : paymentMethod === 'international_wire'
@@ -494,9 +515,9 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
         </div>
 
         {/* Right: Items, Coupon, Summary */}
-        <div className="lg:col-span-5">
-          <div className="sticky top-28 border border-[#2D3138] bg-[#131518] p-6">
-            <h2 className="font-display text-2xl font-semibold text-[#F5F0E8]">
+        <div className="lg:col-span-5 font-ls-outfit">
+          <div className="sticky top-28 rounded-2xl border border-white/18 bg-black/85 p-6">
+            <h2 className="font-ls-serif text-2xl font-normal text-white">
               {mt.orderSummaryTitle}
             </h2>
 
@@ -504,51 +525,51 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
               {items.map((item) => (
                 <div
                   key={`${item.productId}-${item.sizeSummary}`}
-                  className="flex gap-3 border border-[#2D3138] bg-[#0B0C0E] p-3"
+                  className="flex gap-3 rounded-xl border border-white/15 bg-black p-3"
                 >
                   <img
                     src={item.imagePath}
                     alt=""
                     referrerPolicy="no-referrer"
-                    className="h-16 w-16 shrink-0 border border-[#2D3138] object-cover"
+                    className="h-16 w-16 shrink-0 rounded-lg border border-white/15 object-cover"
                   />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-start justify-between gap-2">
-                      <p className="truncate text-xs font-semibold text-[#F5F0E8]">
+                      <p className="truncate font-ls-serif text-sm text-white">
                         {item.title[locale]}
                       </p>
                       <button
                         type="button"
                         onClick={() => onRemoveItem(item.productId, item.sizeSummary)}
-                        className="cursor-pointer text-[#8E95A0] hover:text-[#F5F0E8]"
+                        className="apple-glass-icon flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center text-white/70 hover:text-white"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
                     </div>
-                    <p className="font-data mt-0.5 text-[11px] text-[#A7ADB7]">
+                    <p className="font-data mt-0.5 text-[11px] text-white/50">
                       {item.sizeSummary}
                     </p>
                     <div className="mt-2 flex items-center justify-between">
-                      <div className="inline-flex items-center border border-[#2D3138]">
+                      <div className="inline-flex items-center rounded-full border border-white/18 p-0.5">
                         <button
                           type="button"
                           onClick={() => onUpdateQuantity(item.productId, item.sizeSummary, -1)}
-                          className="cursor-pointer p-1 text-[#C2C8D0]"
+                          className="apple-glass-icon flex h-7 w-7 cursor-pointer items-center justify-center"
                         >
                           <Minus className="h-3 w-3" />
                         </button>
-                        <span className="font-data px-2 text-xs text-[#F5F0E8]">
+                        <span className="font-data px-2.5 text-xs text-white">
                           {item.quantity}
                         </span>
                         <button
                           type="button"
                           onClick={() => onUpdateQuantity(item.productId, item.sizeSummary, 1)}
-                          className="cursor-pointer p-1 text-[#C2C8D0]"
+                          className="apple-glass-icon flex h-7 w-7 cursor-pointer items-center justify-center"
                         >
                           <Plus className="h-3 w-3" />
                         </button>
                       </div>
-                      <span className="font-data text-xs font-semibold text-[#DFC080]">
+                      <span className="font-data text-xs font-semibold text-white">
                         {formatMad(item.priceMad * item.quantity, locale)}
                       </span>
                     </div>
@@ -558,84 +579,82 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
             </div>
 
             {/* Coupon */}
-            <div className="mt-5 border-t border-[#2D3138] pt-4">
-              <label className="block text-xs font-medium text-[#C2C8D0]">{mt.couponLabel}</label>
+            <div className="mt-5 border-t border-white/15 pt-4">
+              <label className="block text-xs font-medium text-white/75">{mt.couponLabel}</label>
               <div className="mt-2 flex gap-2">
                 <div className="relative flex-1">
-                  <Tag className="pointer-events-none absolute start-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#C9A661]" />
+                  <Tag className="pointer-events-none absolute start-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#39FF14]" />
                   <input
                     type="text"
                     value={couponInput}
                     onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
                     placeholder={mt.couponPlaceholder}
-                    className="font-data w-full border border-[#2D3138] bg-[#0B0C0E] py-2 pe-3 ps-8 text-xs text-[#F5F0E8]"
+                    className="font-data w-full rounded-full border border-white/18 bg-black py-2 pe-3 ps-9 text-xs text-white focus:border-white focus:outline-none"
                   />
                 </div>
                 {appliedCoupon ? (
-                  <button
+                  <LoopstackPillButton
                     type="button"
+                    compact
                     onClick={() => {
                       setAppliedCoupon(null);
                       setCouponInput('');
                     }}
-                    className="cursor-pointer border border-[#2D3138] bg-[#1B1D22] px-3 py-2 text-xs text-[#F5F0E8]"
-                  >
-                    {mt.removeCouponBtn}
-                  </button>
+                    label={mt.removeCouponBtn}
+                  />
                 ) : (
-                  <button
+                  <LoopstackPillButton
                     type="button"
+                    compact
                     onClick={handleApplyCoupon}
-                    className="cursor-pointer border border-[#C9A661] bg-[#1B1D22] px-4 py-2 text-xs font-semibold text-[#DFC080]"
-                  >
-                    {mt.applyCouponBtn}
-                  </button>
+                    label={mt.applyCouponBtn}
+                  />
                 )}
               </div>
               {couponError && <p className="mt-1.5 text-xs text-[#E07A7A]">{couponError}</p>}
               {appliedCoupon && (
-                <p className="mt-1.5 text-xs text-[#DFC080]">{appliedCoupon.description}</p>
+                <p className="mt-1.5 text-xs text-[#39FF14]">{appliedCoupon.description}</p>
               )}
             </div>
 
             {/* Totals */}
-            <dl className="mt-5 space-y-2 border-t border-[#2D3138] pt-4 text-xs">
+            <dl className="mt-5 space-y-2 border-t border-white/15 pt-4 text-xs">
               <div className="flex justify-between">
-                <dt className="text-[#A7ADB7]">{mt.subtotalLabel}</dt>
-                <dd className="font-data text-[#F5F0E8]">{formatMad(subtotalMad, locale)}</dd>
+                <dt className="text-white/55">{mt.subtotalLabel}</dt>
+                <dd className="font-data text-white">{formatMad(subtotalMad, locale)}</dd>
               </div>
               {discountMad > 0 && (
-                <div className="flex justify-between text-[#DFC080]">
+                <div className="flex justify-between text-[#39FF14]">
                   <dt>{mt.discountLabel}</dt>
                   <dd className="font-data">-{formatMad(discountMad, locale)}</dd>
                 </div>
               )}
               <div className="flex justify-between">
-                <dt className="text-[#A7ADB7]">{mt.shippingLabel}</dt>
-                <dd className="font-data text-[#F5F0E8]">
+                <dt className="text-white/55">{mt.shippingLabel}</dt>
+                <dd className="font-data text-white">
                   {shippingCostMad === 0 ? 'FREE' : formatMad(shippingCostMad, locale)}
                 </dd>
               </div>
-              <div className="flex justify-between border-t border-[#2D3138] pt-3 text-base font-semibold">
-                <dt className="text-[#F5F0E8]">{mt.totalLabel}</dt>
-                <dd className="font-data text-[#DFC080]">{formatMad(totalMad, locale)}</dd>
+              <div className="flex justify-between border-t border-white/15 pt-3 text-base font-medium">
+                <dt className="text-white">{mt.totalLabel}</dt>
+                <dd className="font-ls-general text-lg text-white">{formatMad(totalMad, locale)}</dd>
               </div>
             </dl>
 
             {orderError && (
-              <div className="mt-4 flex items-start gap-2 border border-[#E07A7A]/50 bg-[#E07A7A]/10 p-3 text-xs text-[#F5C6C6]">
+              <div className="mt-4 flex items-start gap-2 rounded-xl border border-[#E07A7A]/50 bg-[#E07A7A]/10 p-3 text-xs text-[#F5C6C6]">
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>{orderError}</span>
               </div>
             )}
 
-            <button
+            <LoopstackPillButton
               type="submit"
               disabled={placingOrder || !currentUser || !currentUser.emailVerified}
-              className="mt-6 w-full cursor-pointer border border-[#C9A661] bg-[#C9A661] px-5 py-3.5 text-xs font-semibold uppercase tracking-wider text-[#0B0C0E] hover:bg-[#DFC080] disabled:cursor-not-allowed disabled:opacity-45"
-            >
-              {placingOrder ? 'Processing...' : mt.placeOrderBtn}
-            </button>
+              label={placingOrder ? 'Processing...' : mt.placeOrderBtn}
+              showNeonDot={Boolean(currentUser && currentUser.emailVerified)}
+              className="mt-6 w-full"
+            />
           </div>
         </div>
       </form>

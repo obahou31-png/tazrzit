@@ -154,7 +154,7 @@ export const AtelierShowcase: React.FC<AtelierShowcaseProps> = ({
             aria-label="Language"
             className="inline-flex items-center border border-[#2D3138] bg-[#131518] p-1"
           >
-            {(['en', 'fr', 'ar'] as Locale[]).map((code) => (
+            {(['en', 'fr', 'ar', 'zgh'] as Locale[]).map((code) => (
               <button
                 key={code}
                 type="button"
@@ -165,7 +165,7 @@ export const AtelierShowcase: React.FC<AtelierShowcaseProps> = ({
                     : 'text-[#A7ADB7] hover:text-[#F0F2F5]'
                 }`}
               >
-                {code === 'ar' ? 'عربي' : code.toUpperCase()}
+                {code === 'ar' ? 'عربي' : code === 'zgh' ? 'ⵜⵎⵣ' : code.toUpperCase()}
               </button>
             ))}
           </div>
@@ -173,9 +173,9 @@ export const AtelierShowcase: React.FC<AtelierShowcaseProps> = ({
           <button
             type="button"
             onClick={onOpenBag}
-            className="cursor-pointer inline-flex items-center gap-2 whitespace-nowrap shrink-0 border border-[#2D3138] bg-[#131518] px-3.5 py-2 text-xs font-medium text-[#F0F2F5] transition-colors hover:border-[#C9A661]"
+            className="apple-glass-icon inline-flex cursor-pointer items-center gap-2 whitespace-nowrap shrink-0 px-4 py-2 text-xs font-medium"
           >
-            <ShoppingBag className="h-3.5 w-3.5 text-[#C9A661]" aria-hidden="true" />
+            <ShoppingBag className="h-3.5 w-3.5 text-[#DFC080]" aria-hidden="true" />
             <span>{t.bagLabel}</span>
             <span className="font-data text-[#DFC080]">({bagCount})</span>
           </button>
@@ -514,7 +514,9 @@ export const AtelierShowcase: React.FC<AtelierShowcaseProps> = ({
 
               <dl className="mt-8 space-y-4 border-t border-[#2D3138] pt-6 text-xs">
                 <div className="flex items-start gap-3">
-                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#C9A661]" aria-hidden="true" />
+                  <span className="apple-glass-squircle flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px]" aria-hidden="true">
+                    <MapPin className="h-4 w-4 text-[#DFC080]" aria-hidden="true" />
+                  </span>
                   <div>
                     <dt className="text-[#8E95A0]">{t.contactWorkshopLabel}</dt>
                     <dd className="mt-0.5 font-medium text-[#F0F2F5]">
@@ -524,7 +526,9 @@ export const AtelierShowcase: React.FC<AtelierShowcaseProps> = ({
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#C9A661]" aria-hidden="true" />
+                  <span className="apple-glass-squircle flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px]" aria-hidden="true">
+                    <MapPin className="h-4 w-4 text-[#DFC080]" aria-hidden="true" />
+                  </span>
                   <div>
                     <dt className="text-[#8E95A0]">{t.contactSalonLabel}</dt>
                     <dd className="mt-0.5 font-medium text-[#F0F2F5]">
@@ -534,7 +538,9 @@ export const AtelierShowcase: React.FC<AtelierShowcaseProps> = ({
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <Mail className="mt-0.5 h-4 w-4 shrink-0 text-[#C9A661]" aria-hidden="true" />
+                  <span className="apple-glass-squircle flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px]" aria-hidden="true">
+                    <Mail className="h-4 w-4 text-[#DFC080]" aria-hidden="true" />
+                  </span>
                   <div>
                     <dt className="text-[#8E95A0]">{t.contactEmailLabel}</dt>
                     <dd className="font-data mt-0.5 font-medium text-[#DFC080]">
@@ -544,7 +550,9 @@ export const AtelierShowcase: React.FC<AtelierShowcaseProps> = ({
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <Clock className="mt-0.5 h-4 w-4 shrink-0 text-[#C9A661]" aria-hidden="true" />
+                  <span className="apple-glass-squircle flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px]" aria-hidden="true">
+                    <Clock className="h-4 w-4 text-[#DFC080]" aria-hidden="true" />
+                  </span>
                   <div>
                     <dt className="text-[#8E95A0]">{t.contactHoursLabel}</dt>
                     <dd className="mt-0.5 font-medium text-[#F0F2F5]">
@@ -554,7 +562,9 @@ export const AtelierShowcase: React.FC<AtelierShowcaseProps> = ({
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <WhatsAppIcon className="mt-0.5 h-4 w-4 shrink-0 text-[#C9A661]" />
+                  <span className="apple-glass-squircle flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px]" aria-hidden="true">
+                    <WhatsAppIcon variant="silver" className="h-4 w-4 shrink-0" />
+                  </span>
                   <div>
                     <dt className="text-[#8E95A0]">{t.whatsappLabel}</dt>
                     <dd className="mt-0.5">

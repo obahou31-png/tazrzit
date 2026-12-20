@@ -2,6 +2,7 @@ import crypto from 'crypto';
 import { and, asc, desc, eq, inArray, or } from 'drizzle-orm';
 import { Router, type Request, type Response } from 'express';
 import { db } from '../../db/index.ts';
+import { resolveProductZgh } from '../../data/tamazightCatalog.ts';
 import { ensureDatabaseSeeded } from '../../db/seed.ts';
 import {
   cartItems,
@@ -318,7 +319,7 @@ orderRouter.post('/orders', checkoutLimiter, requireVerifiedUser, async (req: Au
         productId: number;
         productExternalId: string;
         sku: string;
-        titleSnapshot: { en: string; fr: string; ar: string };
+        titleSnapshot: { en: string; fr: string; ar: string; zgh?: string };
         unitPriceMad: number;
         quantity: number;
         lineTotalMad: number;
@@ -392,7 +393,20 @@ orderRouter.post('/orders', checkoutLimiter, requireVerifiedUser, async (req: Au
           productId: prod.id,
           productExternalId: prod.externalId,
           sku: prod.sku,
-          titleSnapshot: { en: prod.titleEn, fr: prod.titleFr, ar: prod.titleAr },
+          titleSnapshot: {
+            en: prod.titleEn,
+            fr: prod.titleFr,
+            ar: prod.titleAr,
+            zgh: resolveProductZgh(prod.externalId, {
+              title: prod.titleEn,
+              subtitle: prod.subtitleEn,
+              description: prod.descriptionEn,
+              silverPurity: prod.materialsEn,
+              dimensionsSummary: prod.dimensionsEn,
+              origin: prod.originEn,
+              craftsmanshipNote: prod.craftsmanshipNoteEn,
+            }).title,
+          },
           unitPriceMad,
           quantity: qty,
           lineTotalMad,

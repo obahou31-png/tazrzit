@@ -11,7 +11,8 @@ export type PageRoute =
   | 'auth'
   | 'checkout'
   | 'dashboard'
-  | 'admin';
+  | 'admin'
+  | 'not-found';
 
 export type ProductSizingCategory = 'ring' | 'bracelet' | 'none';
 

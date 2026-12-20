@@ -15,6 +15,11 @@ import type {
   UserProfile,
 } from '../types/marketplace.ts';
 import type { Locale } from '../types/sizing.ts';
+import {
+  resolveCategoryZgh,
+  resolveCollectionZgh,
+  resolveProductZgh,
+} from '../data/tamazightCatalog.ts';
 
 export interface ProductDbBundle {
   product: {
@@ -84,6 +89,16 @@ export function mapProductRowToMarketplace(bundle: ProductDbBundle): Marketplace
       ? product.sizingCategory
       : 'none';
 
+  const zgh = resolveProductZgh(product.externalId, {
+    title: product.titleEn,
+    subtitle: product.subtitleEn,
+    description: product.descriptionEn,
+    silverPurity: product.materialsEn,
+    dimensionsSummary: product.dimensionsEn,
+    origin: product.originEn,
+    craftsmanshipNote: product.craftsmanshipNoteEn,
+  });
+
   return {
     id: product.externalId,
     sku: product.sku,
@@ -95,36 +110,43 @@ export function mapProductRowToMarketplace(bundle: ProductDbBundle): Marketplace
       en: product.titleEn,
       fr: product.titleFr,
       ar: product.titleAr,
+      zgh: zgh.title,
     },
     subtitle: {
       en: product.subtitleEn,
       fr: product.subtitleFr,
       ar: product.subtitleAr,
+      zgh: zgh.subtitle,
     },
     description: {
       en: product.descriptionEn,
       fr: product.descriptionFr,
       ar: product.descriptionAr,
+      zgh: zgh.description,
     },
     silverPurity: {
       en: product.materialsEn,
       fr: product.materialsFr,
       ar: product.materialsAr,
+      zgh: zgh.silverPurity,
     },
     dimensionsSummary: {
       en: product.dimensionsEn,
       fr: product.dimensionsFr,
       ar: product.dimensionsAr,
+      zgh: zgh.dimensionsSummary,
     },
     origin: {
       en: product.originEn,
       fr: product.originFr,
       ar: product.originAr,
+      zgh: zgh.origin,
     },
     craftsmanshipNote: {
       en: product.craftsmanshipNoteEn,
       fr: product.craftsmanshipNoteFr,
       ar: product.craftsmanshipNoteAr,
+      zgh: zgh.craftsmanshipNote,
     },
     priceMad: product.priceMad,
     salePriceMad: product.salePriceMad ?? undefined,
@@ -162,11 +184,12 @@ export function mapCategoryRow(row: {
   imagePath: string;
   sortOrder: number;
 }): CategoryRecord {
+  const zgh = resolveCategoryZgh(row.slug, row.nameEn, row.descriptionEn);
   return {
     id: row.externalId,
     slug: row.slug,
-    name: { en: row.nameEn, fr: row.nameFr, ar: row.nameAr },
-    description: { en: row.descriptionEn, fr: row.descriptionFr, ar: row.descriptionAr },
+    name: { en: row.nameEn, fr: row.nameFr, ar: row.nameAr, zgh: zgh.name },
+    description: { en: row.descriptionEn, fr: row.descriptionFr, ar: row.descriptionAr, zgh: zgh.description },
     imagePath: row.imagePath,
     sortOrder: row.sortOrder,
   };
@@ -185,12 +208,13 @@ export function mapCollectionRow(row: {
   imagePath: string;
   sortOrder: number;
 }): CollectionRecord {
+  const zgh = resolveCollectionZgh(row.slug, row.nameEn, row.descriptionEn);
   return {
     id: row.externalId,
     slug: row.slug,
     region: row.region,
-    name: { en: row.nameEn, fr: row.nameFr, ar: row.nameAr },
-    description: { en: row.descriptionEn, fr: row.descriptionFr, ar: row.descriptionAr },
+    name: { en: row.nameEn, fr: row.nameFr, ar: row.nameAr, zgh: zgh.name },
+    description: { en: row.descriptionEn, fr: row.descriptionFr, ar: row.descriptionAr, zgh: zgh.description },
     imagePath: row.imagePath,
     sortOrder: row.sortOrder,
   };
@@ -211,7 +235,9 @@ export function mapUserRow(row: {
   updatedAt: Date;
 }): UserProfile & { dbId: number; accountStatus: string; emailVerified: boolean } {
   const locale: Locale =
-    row.preferredLocale === 'fr' || row.preferredLocale === 'ar' ? row.preferredLocale : 'en';
+    row.preferredLocale === 'fr' || row.preferredLocale === 'ar' || row.preferredLocale === 'zgh'
+      ? row.preferredLocale
+      : 'en';
   return {
     dbId: row.id,
     uid: row.uid,
@@ -381,7 +407,7 @@ export function mapOrderRow(
   items: Array<{
     productExternalId: string;
     sku: string;
-    titleSnapshot: { en: string; fr: string; ar: string };
+    titleSnapshot: { en: string; fr: string; ar: string; zgh?: string };
     unitPriceMad: number;
     quantity: number;
     sizeSummary: string;
@@ -389,16 +415,30 @@ export function mapOrderRow(
     imagePath: string;
   }>
 ): OrderRecord & { backendStatus: string } {
-  const mappedItems: OrderItemSnapshot[] = items.map((it) => ({
-    productId: it.productExternalId,
-    sku: it.sku,
-    title: it.titleSnapshot,
-    unitPriceMad: it.unitPriceMad,
-    quantity: it.quantity,
-    sizeSummary: it.sizeSummary,
-    variant: it.variant,
-    imagePath: it.imagePath,
-  }));
+  const mappedItems: OrderItemSnapshot[] = items.map((it) => {
+    const zghFallback = resolveProductZgh(it.productExternalId, {
+      title: it.titleSnapshot.en,
+      subtitle: '',
+      description: '',
+      silverPurity: '',
+      dimensionsSummary: '',
+      origin: '',
+      craftsmanshipNote: '',
+    });
+    return {
+      productId: it.productExternalId,
+      sku: it.sku,
+      title: {
+        ...it.titleSnapshot,
+        zgh: it.titleSnapshot.zgh || zghFallback.title,
+      },
+      unitPriceMad: it.unitPriceMad,
+      quantity: it.quantity,
+      sizeSummary: it.sizeSummary,
+      variant: it.variant,
+      imagePath: it.imagePath,
+    };
+  });
 
   return {
     id: row.externalId,

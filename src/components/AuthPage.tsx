@@ -16,6 +16,7 @@ import {
 import { AuthenticatedUser } from '../types/marketplace';
 import { Locale } from '../types/sizing';
 import { BrandLogo } from './BrandLogo';
+import { LoopstackPillButton, LoopstackWordReveal } from './LoopstackPrimitives';
 
 interface AuthPageProps {
   locale: Locale;
@@ -235,61 +236,61 @@ export const AuthPage: React.FC<AuthPageProps> = ({
   if (currentUser && !currentUser.emailVerified) {
     return (
       <main className="mx-auto max-w-lg px-4 py-16">
-        <div className="border border-[#C9A661]/60 bg-[#131518] p-8">
-          <div className="flex items-center gap-3 text-[#DFC080]">
-            <Mail className="h-5 w-5" />
-            <h1 className="font-display text-2xl font-semibold">{mt.verifyEmailBannerTitle}</h1>
+        <div className="rounded-2xl border border-white/18 bg-black/85 p-8">
+          <div className="flex items-center gap-3 text-white">
+            <span className="apple-glass-squircle flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px]" aria-hidden="true">
+              <Mail className="h-4 w-4 text-[#39FF14]" />
+            </span>
+            <h1 className="font-ls-serif text-2xl font-normal">{mt.verifyEmailBannerTitle}</h1>
           </div>
-          <p className="mt-3 text-sm leading-relaxed text-[#D9C8AD]">
+          <p className="mt-3 font-ls-outfit text-sm leading-relaxed text-white/70">
             {mt.verifyEmailBannerBody}
           </p>
-          <p className="font-data mt-3 text-xs text-[#C9A661]">{currentUser.email}</p>
+          <p className="font-data mt-3 text-xs text-[#39FF14]">{currentUser.email}</p>
 
           {errorMsg && <p className="mt-4 text-xs text-[#E07A7A]">{errorMsg}</p>}
           {infoMsg && (
-            <p className="mt-4 flex items-center gap-1.5 text-xs text-[#DFC080]">
+            <p className="mt-4 flex items-center gap-1.5 text-xs text-[#39FF14]">
               <Check className="h-3.5 w-3.5" />
               <span>{infoMsg}</span>
             </p>
           )}
 
           <div className="mt-6 flex flex-wrap gap-3">
-            <button
+            <LoopstackPillButton
               type="button"
+              compact
               disabled={loading}
               onClick={handleCheckVerified}
-              className="inline-flex cursor-pointer items-center gap-2 border border-[#C9A661] bg-[#C9A661] px-4 py-2.5 text-xs font-semibold text-[#0B0C0E] hover:bg-[#DFC080]"
-            >
-              <RefreshCw className="h-3.5 w-3.5" />
-              <span>{mt.refreshVerificationBtn}</span>
-            </button>
-            <button
+              label={mt.refreshVerificationBtn}
+              icon={<RefreshCw className="h-3.5 w-3.5" />}
+              showNeonDot
+            />
+            <LoopstackPillButton
               type="button"
+              compact
               disabled={loading}
               onClick={handleResendVerification}
-              className="cursor-pointer border border-[#2D3138] bg-[#1B1D22] px-4 py-2.5 text-xs font-medium text-[#F5F0E8] hover:border-[#C9A661]"
-            >
-              {mt.resendVerificationBtn}
-            </button>
+              label={mt.resendVerificationBtn}
+            />
           </div>
 
-          <form onSubmit={handleVerifyByToken} className="mt-6 border-t border-[#2D3138] pt-4 space-y-2">
-            <label className="block text-xs text-[#C2C8D0]">Verification Code / Token</label>
+          <form onSubmit={handleVerifyByToken} className="mt-6 space-y-2 border-t border-white/15 pt-5">
+            <label className="block font-ls-outfit text-xs text-white/65">Verification Code / Token</label>
             <div className="flex gap-2">
               <input
                 type="text"
                 value={verifyTokenInput}
                 onChange={(e) => setVerifyTokenInput(e.target.value)}
                 placeholder="Paste verification token..."
-                className="font-data flex-1 border border-[#2D3138] bg-[#0B0C0E] px-3 py-2 text-xs text-[#F5F0E8]"
+                className="font-data flex-1 rounded-full border border-white/18 bg-black px-4 py-2 text-xs text-white focus:border-white focus:outline-none"
               />
-              <button
+              <LoopstackPillButton
                 type="submit"
+                compact
                 disabled={loading}
-                className="cursor-pointer border border-[#C9A661] bg-[#1B1D22] px-4 py-2 text-xs font-semibold text-[#DFC080]"
-              >
-                Verify
-              </button>
+                label="Verify"
+              />
             </div>
           </form>
         </div>
@@ -297,66 +298,72 @@ export const AuthPage: React.FC<AuthPageProps> = ({
     );
   }
 
+  const activeHeadline =
+    mode === 'signin'
+      ? mt.signInTitle
+      : mode === 'signup'
+        ? mt.signUpTitle
+        : mt.forgotPasswordTitle;
+
   return (
-    <main className="mx-auto max-w-md px-4 py-12 sm:py-16">
-      <div className="border border-[#2D3138] bg-[#131518] p-7 sm:p-9">
+    <main className="mx-auto max-w-md px-4 py-14 sm:py-20">
+      <div className="rounded-2xl border border-white/18 bg-black/85 p-7 sm:p-9">
         <div className="flex justify-center">
           <BrandLogo alt="TAZRZIT" size="header" />
         </div>
 
-        <h1 className="font-display mt-5 text-center text-3xl font-semibold text-[#F5F0E8]">
-          {mode === 'signin'
-            ? mt.signInTitle
-            : mode === 'signup'
-              ? mt.signUpTitle
-              : mt.forgotPasswordTitle}
-        </h1>
+        <LoopstackWordReveal
+          key={mode}
+          as="h1"
+          text={activeHeadline}
+          className="font-ls-serif mt-6 text-center text-3xl font-normal text-white"
+        />
 
         {errorMsg && (
-          <div className="mt-4 flex items-start gap-2 border border-[#E07A7A]/50 bg-[#E07A7A]/10 p-3 text-xs text-[#F5C6C6]">
+          <div className="mt-5 flex items-start gap-2 rounded-xl border border-[#E07A7A]/50 bg-[#E07A7A]/10 p-3 text-xs text-[#F5C6C6]">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
             <span>{errorMsg}</span>
           </div>
         )}
 
         {infoMsg && (
-          <div className="mt-4 flex items-start gap-2 border border-[#C9A661]/60 bg-[#C9A661]/10 p-3 text-xs text-[#DFC080]">
+          <div className="mt-5 flex items-start gap-2 rounded-xl border border-[#39FF14]/45 bg-[#39FF14]/10 p-3 text-xs text-[#39FF14]">
             <Check className="mt-0.5 h-4 w-4 shrink-0" />
             <span>{infoMsg}</span>
           </div>
         )}
 
         {mode === 'signin' && (
-          <form onSubmit={handleSignIn} className="mt-6 space-y-4">
+          <form onSubmit={handleSignIn} className="mt-6 space-y-4 font-ls-outfit">
             <div>
-              <label className="block text-xs font-medium text-[#C2C8D0]">{mt.emailLabel}</label>
+              <label className="block text-xs font-medium text-white/75">{mt.emailLabel}</label>
               <input
                 type="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="mt-1.5 w-full border border-[#2D3138] bg-[#0B0C0E] px-3.5 py-2.5 text-sm text-[#F5F0E8] focus:border-[#C9A661] focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-white/18 bg-black px-4 py-3 text-sm text-white focus:border-white focus:outline-none"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#C2C8D0]">{mt.passwordLabel}</label>
+              <label className="block text-xs font-medium text-white/75">{mt.passwordLabel}</label>
               <input
                 type="password"
                 required
                 minLength={6}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="mt-1.5 w-full border border-[#2D3138] bg-[#0B0C0E] px-3.5 py-2.5 text-sm text-[#F5F0E8] focus:border-[#C9A661] focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-white/18 bg-black px-4 py-3 text-sm text-white focus:border-white focus:outline-none"
               />
             </div>
 
             <div className="flex items-center justify-between gap-2">
-              <label className="flex cursor-pointer items-center gap-2 text-xs text-[#C2C8D0]">
+              <label className="flex cursor-pointer items-center gap-2 text-xs text-white/70">
                 <input
                   type="checkbox"
                   checked={rememberMe}
                   onChange={(e) => setRememberMe(e.target.checked)}
-                  className="accent-[#C9A661]"
+                  className="accent-[#39FF14]"
                 />
                 <span>{mt.rememberMeLabel}</span>
               </label>
@@ -368,67 +375,67 @@ export const AuthPage: React.FC<AuthPageProps> = ({
                   setErrorMsg('');
                   setInfoMsg('');
                 }}
-                className="cursor-pointer text-xs text-[#DFC080] hover:underline"
+                className="cursor-pointer text-xs text-white/75 hover:text-white hover:underline"
               >
                 {mt.forgotPasswordLink}
               </button>
             </div>
 
-            <button
+            <LoopstackPillButton
               type="submit"
               disabled={loading}
-              className="w-full cursor-pointer border border-[#C9A661] bg-[#C9A661] px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[#0B0C0E] hover:bg-[#DFC080]"
-            >
-              {mt.signInBtn}
-            </button>
+              label={mt.signInBtn}
+              showNeonDot
+              className="w-full"
+            />
           </form>
         )}
 
         {mode === 'signup' && (
-          <form onSubmit={handleSignUp} className="mt-6 space-y-4">
+          <form onSubmit={handleSignUp} className="mt-6 space-y-4 font-ls-outfit">
             <div>
-              <label className="block text-xs font-medium text-[#C2C8D0]">{mt.fullNameLabel}</label>
+              <label className="block text-xs font-medium text-white/75">{mt.fullNameLabel}</label>
               <input
                 type="text"
                 required
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
-                className="mt-1.5 w-full border border-[#2D3138] bg-[#0B0C0E] px-3.5 py-2.5 text-sm text-[#F5F0E8] focus:border-[#C9A661] focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-white/18 bg-black px-4 py-3 text-sm text-white focus:border-white focus:outline-none"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#C2C8D0]">{mt.emailLabel}</label>
+              <label className="block text-xs font-medium text-white/75">{mt.emailLabel}</label>
               <input
                 type="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="mt-1.5 w-full border border-[#2D3138] bg-[#0B0C0E] px-3.5 py-2.5 text-sm text-[#F5F0E8] focus:border-[#C9A661] focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-white/18 bg-black px-4 py-3 text-sm text-white focus:border-white focus:outline-none"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#C2C8D0]">{mt.phoneLabel}</label>
+              <label className="block text-xs font-medium text-white/75">{mt.phoneLabel}</label>
               <input
                 type="tel"
                 placeholder="+212 6..."
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                className="mt-1.5 w-full border border-[#2D3138] bg-[#0B0C0E] px-3.5 py-2.5 text-sm text-[#F5F0E8] focus:border-[#C9A661] focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-white/18 bg-black px-4 py-3 text-sm text-white focus:border-white focus:outline-none"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#C2C8D0]">{mt.passwordLabel}</label>
+              <label className="block text-xs font-medium text-white/75">{mt.passwordLabel}</label>
               <input
                 type="password"
                 required
                 minLength={8}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="mt-1.5 w-full border border-[#2D3138] bg-[#0B0C0E] px-3.5 py-2.5 text-sm text-[#F5F0E8] focus:border-[#C9A661] focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-white/18 bg-black px-4 py-3 text-sm text-white focus:border-white focus:outline-none"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#C2C8D0]">
+              <label className="block text-xs font-medium text-white/75">
                 {mt.confirmPasswordLabel}
               </label>
               <input
@@ -437,51 +444,51 @@ export const AuthPage: React.FC<AuthPageProps> = ({
                 minLength={8}
                 value={passwordConfirmation}
                 onChange={(e) => setPasswordConfirmation(e.target.value)}
-                className="mt-1.5 w-full border border-[#2D3138] bg-[#0B0C0E] px-3.5 py-2.5 text-sm text-[#F5F0E8] focus:border-[#C9A661] focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-white/18 bg-black px-4 py-3 text-sm text-white focus:border-white focus:outline-none"
               />
             </div>
 
-            <label className="flex cursor-pointer items-center gap-2 text-xs text-[#C2C8D0]">
+            <label className="flex cursor-pointer items-center gap-2 text-xs text-white/70">
               <input
                 type="checkbox"
                 checked={rememberMe}
                 onChange={(e) => setRememberMe(e.target.checked)}
-                className="accent-[#C9A661]"
+                className="accent-[#39FF14]"
               />
               <span>{mt.rememberMeLabel}</span>
             </label>
 
-            <button
+            <LoopstackPillButton
               type="submit"
               disabled={loading}
-              className="w-full cursor-pointer border border-[#C9A661] bg-[#C9A661] px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[#0B0C0E] hover:bg-[#DFC080]"
-            >
-              {mt.signUpBtn}
-            </button>
+              label={mt.signUpBtn}
+              showNeonDot
+              className="w-full"
+            />
           </form>
         )}
 
         {mode === 'forgot' && (
-          <form onSubmit={handleForgot} className="mt-6 space-y-4">
+          <form onSubmit={handleForgot} className="mt-6 space-y-4 font-ls-outfit">
             <div>
-              <label className="block text-xs font-medium text-[#C2C8D0]">{mt.emailLabel}</label>
+              <label className="block text-xs font-medium text-white/75">{mt.emailLabel}</label>
               <input
                 type="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="mt-1.5 w-full border border-[#2D3138] bg-[#0B0C0E] px-3.5 py-2.5 text-sm text-[#F5F0E8] focus:border-[#C9A661] focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-white/18 bg-black px-4 py-3 text-sm text-white focus:border-white focus:outline-none"
               />
             </div>
 
-            <button
+            <LoopstackPillButton
               type="submit"
               disabled={loading}
-              className="inline-flex w-full cursor-pointer items-center justify-center gap-2 border border-[#C9A661] bg-[#C9A661] px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[#0B0C0E] hover:bg-[#DFC080]"
-            >
-              <KeyRound className="h-3.5 w-3.5" />
-              <span>{mt.sendResetEmailBtn}</span>
-            </button>
+              label={mt.sendResetEmailBtn}
+              icon={<KeyRound className="h-3.5 w-3.5" />}
+              showNeonDot
+              className="w-full"
+            />
 
             <div className="text-center">
               <button
@@ -491,7 +498,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({
                   setErrorMsg('');
                   setInfoMsg('');
                 }}
-                className="cursor-pointer text-xs text-[#DFC080] hover:underline"
+                className="cursor-pointer text-xs text-white/70 hover:text-white hover:underline"
               >
                 Already have a recovery token? Enter it here
               </button>
@@ -500,30 +507,30 @@ export const AuthPage: React.FC<AuthPageProps> = ({
         )}
 
         {mode === 'reset' && (
-          <form onSubmit={handleResetPassword} className="mt-6 space-y-4">
+          <form onSubmit={handleResetPassword} className="mt-6 space-y-4 font-ls-outfit">
             <div>
-              <label className="block text-xs font-medium text-[#C2C8D0]">Recovery Token</label>
+              <label className="block text-xs font-medium text-white/75">Recovery Token</label>
               <input
                 type="text"
                 required
                 value={resetTokenInput}
                 onChange={(e) => setResetTokenInput(e.target.value)}
-                className="font-data mt-1.5 w-full border border-[#2D3138] bg-[#0B0C0E] px-3.5 py-2.5 text-sm text-[#F5F0E8] focus:border-[#C9A661] focus:outline-none"
+                className="font-data mt-1.5 w-full rounded-xl border border-white/18 bg-black px-4 py-3 text-sm text-white focus:border-white focus:outline-none"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#C2C8D0]">{mt.passwordLabel}</label>
+              <label className="block text-xs font-medium text-white/75">{mt.passwordLabel}</label>
               <input
                 type="password"
                 required
                 minLength={8}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="mt-1.5 w-full border border-[#2D3138] bg-[#0B0C0E] px-3.5 py-2.5 text-sm text-[#F5F0E8] focus:border-[#C9A661] focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-white/18 bg-black px-4 py-3 text-sm text-white focus:border-white focus:outline-none"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#C2C8D0]">
+              <label className="block text-xs font-medium text-white/75">
                 {mt.confirmPasswordLabel}
               </label>
               <input
@@ -532,37 +539,38 @@ export const AuthPage: React.FC<AuthPageProps> = ({
                 minLength={8}
                 value={passwordConfirmation}
                 onChange={(e) => setPasswordConfirmation(e.target.value)}
-                className="mt-1.5 w-full border border-[#2D3138] bg-[#0B0C0E] px-3.5 py-2.5 text-sm text-[#F5F0E8] focus:border-[#C9A661] focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-white/18 bg-black px-4 py-3 text-sm text-white focus:border-white focus:outline-none"
               />
             </div>
 
-            <button
+            <LoopstackPillButton
               type="submit"
               disabled={loading}
-              className="inline-flex w-full cursor-pointer items-center justify-center gap-2 border border-[#C9A661] bg-[#C9A661] px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[#0B0C0E] hover:bg-[#DFC080]"
-            >
-              <KeyRound className="h-3.5 w-3.5" />
-              <span>Update Password</span>
-            </button>
+              label="Update Password"
+              icon={<KeyRound className="h-3.5 w-3.5" />}
+              showNeonDot
+              className="w-full"
+            />
           </form>
         )}
 
         {/* Google Auth */}
         {mode !== 'forgot' && mode !== 'reset' && (
-          <div className="mt-5 border-t border-[#2D3138] pt-5">
-            <button
+          <div className="mt-5 border-t border-white/15 pt-5">
+            <LoopstackPillButton
               type="button"
+              inverted
+              compact
               disabled={loading}
               onClick={handleGoogle}
-              className="flex w-full cursor-pointer items-center justify-center gap-2 border border-[#2D3138] bg-[#1B1D22] px-4 py-3 text-xs font-semibold text-[#F5F0E8] hover:border-[#C9A661]"
-            >
-              <ShieldCheck className="h-4 w-4 text-[#C9A661]" />
-              <span>{mt.continueWithGoogle}</span>
-            </button>
+              label={mt.continueWithGoogle}
+              icon={<ShieldCheck className="h-4 w-4" />}
+              className="w-full py-3"
+            />
           </div>
         )}
 
-        <div className="mt-5 text-center text-xs">
+        <div className="mt-5 text-center font-ls-outfit text-xs">
           {mode === 'signin' ? (
             <button
               type="button"
@@ -571,7 +579,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({
                 setErrorMsg('');
                 setInfoMsg('');
               }}
-              className="cursor-pointer text-[#D9C8AD] hover:text-[#DFC080]"
+              className="cursor-pointer text-white/65 hover:text-white"
             >
               {mt.switchToSignUp}
             </button>
@@ -583,7 +591,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({
                 setErrorMsg('');
                 setInfoMsg('');
               }}
-              className="cursor-pointer text-[#D9C8AD] hover:text-[#DFC080]"
+              className="cursor-pointer text-white/65 hover:text-white"
             >
               {mt.switchToSignIn}
             </button>

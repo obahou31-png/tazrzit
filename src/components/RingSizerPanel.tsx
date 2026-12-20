@@ -158,7 +158,7 @@ export const RingSizerPanel: React.FC<RingSizerPanelProps> = ({
                   type="button"
                   onClick={() => stepChartIndex(-1)}
                   aria-label={t.decreaseSize}
-                  className="cursor-pointer flex h-9 w-9 items-center justify-center border border-[#2D3138] bg-[#1B1D22] text-[#F0F2F5] transition-colors hover:border-[#C9A661]"
+                  className="apple-glass-icon flex h-9 w-9 cursor-pointer items-center justify-center"
                 >
                   <Minus className="h-3.5 w-3.5" />
                 </button>
@@ -183,7 +183,7 @@ export const RingSizerPanel: React.FC<RingSizerPanelProps> = ({
                   type="button"
                   onClick={() => stepChartIndex(1)}
                   aria-label={t.increaseSize}
-                  className="cursor-pointer flex h-9 w-9 items-center justify-center border border-[#2D3138] bg-[#1B1D22] text-[#F0F2F5] transition-colors hover:border-[#C9A661]"
+                  className="apple-glass-icon flex h-9 w-9 cursor-pointer items-center justify-center"
                 >
                   <Plus className="h-3.5 w-3.5" />
                 </button>
@@ -405,9 +405,9 @@ export const RingSizerPanel: React.FC<RingSizerPanelProps> = ({
               <button
                 type="button"
                 onClick={onResetCalibration}
-                className="cursor-pointer inline-flex items-center gap-1.5 border border-[#2D3138] bg-[#1B1D22] px-3 py-1.5 text-xs font-medium text-[#F0F2F5] transition-colors hover:border-[#C9A661]"
+                className="apple-glass-badge inline-flex cursor-pointer items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium"
               >
-                <RotateCcw className="h-3 w-3 text-[#C9A661]" aria-hidden="true" />
+                <RotateCcw className="h-3 w-3 text-[#DFC080]" aria-hidden="true" />
                 <span>{t.resetCalibration}</span>
               </button>
             </div>
@@ -468,7 +468,7 @@ export const RingSizerPanel: React.FC<RingSizerPanelProps> = ({
                 <button
                   type="button"
                   onClick={() => stepChartIndex(-1)}
-                  className="cursor-pointer inline-flex items-center gap-1 border border-[#2D3138] bg-[#1B1D22] px-3 py-1.5 text-xs font-medium text-[#F0F2F5] hover:border-[#C9A661]"
+                  className="apple-glass-badge inline-flex cursor-pointer items-center gap-1.5 px-3 py-1.5 text-xs font-medium"
                 >
                   <Minus className="h-3 w-3" />
                   <span>{t.decreaseSize}</span>
@@ -476,7 +476,7 @@ export const RingSizerPanel: React.FC<RingSizerPanelProps> = ({
                 <button
                   type="button"
                   onClick={() => stepChartIndex(1)}
-                  className="cursor-pointer inline-flex items-center gap-1 border border-[#2D3138] bg-[#1B1D22] px-3 py-1.5 text-xs font-medium text-[#F0F2F5] hover:border-[#C9A661]"
+                  className="apple-glass-badge inline-flex cursor-pointer items-center gap-1.5 px-3 py-1.5 text-xs font-medium"
                 >
                   <Plus className="h-3 w-3" />
                   <span>{t.increaseSize}</span>

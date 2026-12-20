@@ -448,7 +448,7 @@ export const orderItems = pgTable(
       .notNull(),
     productExternalId: text('product_external_id').notNull(),
     sku: text('sku').notNull(),
-    titleSnapshot: jsonb('title_snapshot').$type<{ en: string; fr: string; ar: string }>().notNull(),
+    titleSnapshot: jsonb('title_snapshot').$type<{ en: string; fr: string; ar: string; zgh?: string }>().notNull(),
     unitPriceMad: integer('unit_price_mad').notNull(),
     quantity: integer('quantity').notNull(),
     lineTotalMad: integer('line_total_mad').notNull(),

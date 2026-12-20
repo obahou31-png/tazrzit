@@ -1,6 +1,7 @@
 import { and, eq, inArray } from 'drizzle-orm';
 import { Router, type Request, type Response } from 'express';
 import { db } from '../../db/index.ts';
+import { resolveProductZgh } from '../../data/tamazightCatalog.ts';
 import { ensureDatabaseSeeded } from '../../db/seed.ts';
 import {
   cartItems,
@@ -173,6 +174,15 @@ async function buildCartResponse(cart: typeof shoppingCarts.$inferSelect) {
         en: r.product.titleEn,
         fr: r.product.titleFr,
         ar: r.product.titleAr,
+        zgh: resolveProductZgh(r.product.externalId, {
+          title: r.product.titleEn,
+          subtitle: r.product.subtitleEn,
+          description: r.product.descriptionEn,
+          silverPurity: r.product.materialsEn,
+          dimensionsSummary: r.product.dimensionsEn,
+          origin: r.product.originEn,
+          craftsmanshipNote: r.product.craftsmanshipNoteEn,
+        }).title,
       },
       priceMad: unitPriceMad,
       originalPriceMad: r.product.priceMad,

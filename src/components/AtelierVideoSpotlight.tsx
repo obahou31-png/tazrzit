@@ -50,6 +50,15 @@ const COPY: Record<
     play: 'تشغيل الفيديو',
     pause: 'إيقاف مؤقت',
   },
+  zgh: {
+    eyebrow: 'ⴰⴼⵉⴷⵢⵓ ⵏ ⵓⵙⴰⵢⵔⴰⵔ · ⵜⵉⵣⵏⵉⵜ',
+    title: 'ⵜⴰⵏⴱⴰⵍⵜ ⵏ ⵓⵥⵕⴼ ⴷ ⵍⵎⵓⵔⵊⴰⵏ',
+    cta: 'ⵙⵉⴳⴳⵍ ⵜⵉⵏⴱⴰⵍⵉⵏ',
+    mute: 'ⵙⵙⵓⵙⵎ ⵉⵎⵙⵍⵉ',
+    unmute: 'ⵔⵎⴷ ⵉⵎⵙⵍⵉ',
+    play: 'ⵙⵙⵏⵜⵉ ⴰⴼⵉⴷⵢⵓ',
+    pause: 'ⵙⴱⴷⴷ ⴰⴼⵉⴷⵢⵓ',
+  },
 };
 
 export const AtelierVideoSpotlight: React.FC<AtelierVideoSpotlightProps> = ({
@@ -116,8 +125,8 @@ export const AtelierVideoSpotlight: React.FC<AtelierVideoSpotlightProps> = ({
 
       {/* Top Subtle Eyebrow & Controls */}
       <div className="absolute inset-x-0 top-0 flex items-center justify-between gap-2 p-3">
-        <span className="inline-flex items-center gap-1.5 border border-[#C9A661]/45 bg-[#0B0C0E]/80 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-widest text-[#DFC080] backdrop-blur-xs">
-          <Sparkles className="h-3 w-3 text-[#C9A661]" aria-hidden="true" />
+        <span className="apple-glass-badge inline-flex items-center gap-1.5 px-3 py-1 text-[10px] font-semibold uppercase tracking-widest">
+          <Sparkles className="h-3 w-3" aria-hidden="true" />
           <span>{t.eyebrow}</span>
         </span>
 
@@ -127,7 +136,7 @@ export const AtelierVideoSpotlight: React.FC<AtelierVideoSpotlightProps> = ({
             onClick={togglePlay}
             aria-label={isPlaying ? t.pause : t.play}
             title={isPlaying ? t.pause : t.play}
-            className="flex h-8 w-8 cursor-pointer items-center justify-center border border-[#C9A661]/50 bg-[#0B0C0E]/85 text-[#F5F0E8] transition-colors hover:border-[#DFC080] hover:text-[#DFC080]"
+            className="apple-glass-icon flex h-8 w-8 cursor-pointer items-center justify-center"
           >
             {isPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
           </button>
@@ -136,7 +145,7 @@ export const AtelierVideoSpotlight: React.FC<AtelierVideoSpotlightProps> = ({
             onClick={toggleMute}
             aria-label={isMuted ? t.unmute : t.mute}
             title={isMuted ? t.unmute : t.mute}
-            className="flex h-8 w-8 cursor-pointer items-center justify-center border border-[#C9A661]/50 bg-[#0B0C0E]/85 text-[#F5F0E8] transition-colors hover:border-[#DFC080] hover:text-[#DFC080]"
+            className="apple-glass-icon flex h-8 w-8 cursor-pointer items-center justify-center"
           >
             {isMuted ? <VolumeX className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5 text-[#DFC080]" />}
           </button>
@@ -152,7 +161,7 @@ export const AtelierVideoSpotlight: React.FC<AtelierVideoSpotlightProps> = ({
           <button
             type="button"
             onClick={onExploreCuff}
-            className="mt-2.5 inline-flex cursor-pointer items-center gap-1.5 border border-[#C9A661] bg-[#131518]/90 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#DFC080] transition-colors hover:bg-[#C9A661] hover:text-[#0B0C0E]"
+            className="apple-glass-badge mt-2.5 inline-flex cursor-pointer items-center gap-1.5 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider"
           >
             <span>{t.cta}</span>
             <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />

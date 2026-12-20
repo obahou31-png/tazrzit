@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+@theme {
+  --breakpoint-xs: 400px;
+}
+
 @layer base {
   :root {
     --color-black: #0B0C0E;
@@ -9,13 +13,14 @@
     --color-silver: #C2C8D0;
     --color-silver-muted: #8E95A0;
     --color-silver-border: #2D3138;
-    --color-gold: #C9A661;
-    --color-gold-bright: #DFC080;
-    --font-serif-latin: "Cormorant Garamond", Georgia, serif;
-    --font-sans-latin: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
-    --font-serif-arabic: "Amiri", "Cormorant Garamond", serif;
-    --font-sans-arabic: "Noto Sans Arabic", "Plus Jakarta Sans", sans-serif;
-    --font-mono-data: "IBM Plex Mono", ui-monospace, monospace;
+    --color-gold: #aeaaa0;
+    --color-gold-bright: #c1c0be;
+    --font-serif-latin: "Cormorant Garamond", "Noto Sans Tifinagh", Georgia, serif;
+    --font-sans-latin: "Plus Jakarta Sans", "Noto Sans Tifinagh", -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-serif-arabic: "Amiri", "Cormorant Garamond", "Noto Sans Tifinagh", serif;
+    --font-sans-arabic: "Noto Sans Arabic", "Noto Sans Tifinagh", "Plus Jakarta Sans", sans-serif;
+    --font-sans-tifinagh: "Noto Sans Tifinagh", "Plus Jakarta Sans", sans-serif;
+    --font-mono-data: "IBM Plex Mono", "Noto Sans Tifinagh", ui-monospace, monospace;
   }
 
   html {
@@ -29,6 +34,10 @@
     font-family: var(--font-sans-arabic);
   }
 
+  html[lang="zgh"] {
+    font-family: var(--font-sans-tifinagh);
+  }
+
   .font-display {
     font-family: var(--font-serif-latin);
     text-wrap: balance;
@@ -36,6 +45,10 @@
 
   html[dir="rtl"] .font-display {
     font-family: var(--font-serif-arabic);
+  }
+
+  html[lang="zgh"] .font-display {
+    font-family: var(--font-sans-tifinagh);
   }
 
   .font-data {
@@ -70,7 +83,7 @@ input[type="range"].tazrzit-slider::-webkit-slider-thumb {
 input[type="range"].tazrzit-slider::-webkit-slider-thumb:hover {
   transform: scale(1.12);
   background: #1B1D22;
-  border-color: #DFC080;
+  border-color: #d0cbc1;
 }
 
 input[type="range"].tazrzit-slider::-moz-range-thumb {
@@ -78,9 +91,509 @@ input[type="range"].tazrzit-slider::-moz-range-thumb {
   height: 18px;
   border-radius: 9999px;
   background: #0B0C0E;
-  border: 2px solid #C9A661;
+  border: 2px solid #a9a8a4;
   cursor: pointer;
   transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1), background-color 150ms ease;
+}
+
+@keyframes tazrzitFloatCenter {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-16px);
+  }
+}
+
+@keyframes tazrzitFloatBubble {
+  0% {
+    transform: translateY(0) translateX(0) rotate(0deg) scale(0.85);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.42;
+  }
+  88% {
+    opacity: 0.36;
+  }
+  100% {
+    transform: translateY(-110vh) translateX(30px) rotate(360deg) scale(1.05);
+    opacity: 0;
+  }
+}
+
+.tazrzit-hero-float {
+  animation: tazrzitFloatCenter 6s ease-in-out infinite;
+}
+
+/* ============================================================================
+   KIMI GRIDO1-Inspired Products Page Visual & Motion Tokens (Scoped)
+   ============================================================================ */
+[data-shop-kimi] {
+  --kimi-bg: #f7fafb;
+  --kimi-contour: #ebeef1;
+  --kimi-border: #dfe5e9;
+  --kimi-ink: #090a0b;
+  --kimi-ink-muted: rgba(9, 10, 11, 0.52);
+  --kimi-dark: #090a0b;
+  --kimi-dark-raised: #0e0f14;
+  --kimi-dark-surface: #13151a;
+  --kimi-accent: #bfc3c3;
+  --kimi-accent-soft: rgba(2, 210, 227, 0.25);
+  --kimi-stone: #535450;
+  --kimi-font-display: "Oswald", "Cormorant Garamond", Impact, sans-serif;
+}
+
+html[dir="rtl"] [data-shop-kimi] .font-kimi-display {
+  font-family: var(--font-serif-arabic);
+  letter-spacing: normal;
+}
+
+html[dir="ltr"] [data-shop-kimi] .font-kimi-display {
+  font-family: var(--kimi-font-display);
+  text-wrap: balance;
+}
+
+/* Bracket corners spread outward smoothly on panel hover */
+.kimi-bracket-panel {
+  --bracket-spread: 0px;
+}
+
+@media (hover: hover) {
+  .kimi-bracket-panel:hover {
+    --bracket-spread: 5px;
+  }
+}
+
+.kimi-bracket-corner {
+  transition: transform 700ms cubic-bezier(0.33, 0, 0, 1),
+    opacity 300ms ease;
+}
+
+/* Chamfered cut-corner SVG flood button */
+.kimi-chamfer-flood {
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 250ms cubic-bezier(0.33, 0, 0, 1);
+}
+
+html[dir="rtl"] .kimi-chamfer-flood {
+  transform-origin: right center;
+}
+
+.kimi-chamfer-btn:hover:not(:disabled) .kimi-chamfer-flood,
+.kimi-chamfer-btn:focus-visible:not(:disabled) .kimi-chamfer-flood {
+  transform: scaleX(1);
+}
+
+.kimi-chamfer-arrow {
+  transition: transform 150ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.kimi-chamfer-btn:hover:not(:disabled) .kimi-chamfer-arrow {
+  transform: translateX(4px);
+}
+
+html[dir="rtl"] .kimi-chamfer-btn:hover:not(:disabled) .kimi-chamfer-arrow {
+  transform: translateX(-4px);
+}
+
+/* Stepped-corner gallery plate hover inset + sibling grid dimming */
+.kimi-plate {
+  transition: opacity 700ms cubic-bezier(0.33, 0, 0, 1),
+    transform 700ms cubic-bezier(0.33, 0, 0, 1);
+}
+
+.kimi-plate-media-fill {
+  inset: 0%;
+  transition: inset 700ms cubic-bezier(0.33, 0, 0, 1);
+}
+
+@media (hover: hover) {
+  .kimi-plate:hover .kimi-plate-media-fill {
+    inset: 5%;
+  }
+
+  .kimi-grid:has(.kimi-plate:hover) .kimi-plate:not(:hover) {
+    opacity: 0.34;
+  }
+}
+
+@keyframes kimiDashForward {
+  0% {
+    background-position-x: 0px;
+  }
+  100% {
+    background-position-x: 24px;
+  }
+}
+
+@keyframes kimiDashBackward {
+  0% {
+    background-position-x: 24px;
+  }
+  100% {
+    background-position-x: 0px;
+  }
+}
+
+@keyframes kimiPingRing {
+  0% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(3.4);
+    opacity: 0;
+  }
+}
+
+.kimi-dash-right {
+  background-image: repeating-linear-gradient(
+    to right,
+    #b6c1c8 0 7px,
+    transparent 7px 12px
+  );
+  animation: kimiDashForward 5.2s linear infinite;
+}
+
+.kimi-dash-left {
+  background-image: repeating-linear-gradient(
+    to right,
+    #b6c1c8 0 7px,
+    transparent 7px 12px
+  );
+  animation: kimiDashBackward 5.2s linear infinite;
+}
+
+.kimi-live-ping {
+  animation: kimiPingRing 3.2s cubic-bezier(0.22, 0.61, 0.36, 1) infinite;
+}
+
+/* ============================================================================
+   LOOPSTACK Atmospheric Shell, Reveals, Neon Dot & LERP Cursor (Non-Home Only)
+   ============================================================================ */
+[data-loopstack-shell] {
+  --ls-bg: #000000;
+  --ls-neon: #39FF14;
+  --ls-neon-wave: rgba(57, 255, 20, 0.45);
+  --ls-border: rgba(255, 255, 255, 0.18);
+  --ls-divider: rgba(255, 255, 255, 0.2);
+  --ls-font-serif: "Playfair Display", "Noto Sans Tifinagh", Georgia, serif;
+  --ls-font-outfit: "Outfit", "Noto Sans Tifinagh", -apple-system, BlinkMacSystemFont, sans-serif;
+  --ls-font-general: "General Sans", "Noto Sans Tifinagh", -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: #000000;
+  color: #ffffff;
+}
+
+[data-loopstack-shell] .font-ls-serif {
+  font-family: var(--ls-font-serif);
+}
+
+html[dir="rtl"] [data-loopstack-shell] .font-ls-serif {
+  font-family: var(--font-serif-arabic);
+}
+
+html[lang="zgh"] [data-loopstack-shell] .font-ls-serif {
+  font-family: var(--font-sans-tifinagh);
+}
+
+[data-loopstack-shell] .font-ls-outfit {
+  font-family: var(--ls-font-outfit);
+}
+
+html[dir="rtl"] [data-loopstack-shell] .font-ls-outfit {
+  font-family: var(--font-sans-arabic);
+}
+
+html[lang="zgh"] [data-loopstack-shell] .font-ls-outfit {
+  font-family: var(--font-sans-tifinagh);
+}
+
+[data-loopstack-shell] .font-ls-general {
+  font-family: var(--ls-font-general);
+}
+
+html[dir="rtl"] [data-loopstack-shell] .font-ls-general {
+  font-family: var(--font-sans-arabic);
+}
+
+html[lang="zgh"] [data-loopstack-shell] .font-ls-general {
+  font-family: var(--font-sans-tifinagh);
+}
+
+/* Loopstack top gradient & background flower video */
+.ls-top-gradient {
+  position: fixed;
+  top: -30vh;
+  left: 0;
+  width: 100vw;
+  height: auto;
+  display: block;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.ls-video-container {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100vw;
+  height: 90vh;
+  overflow: hidden;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.ls-bg-video {
+  width: 100%;
+  height: 110%;
+  object-fit: cover;
+  display: block;
+  opacity: 0.42;
+}
+
+/* Loopstack Pill Button */
+.loopstack-pill-btn {
+  font-family: var(--ls-font-outfit);
+  color: #ffffff;
+  background-color: #000000;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 4px 25px rgba(0, 0, 0, 0.4);
+  outline: none;
+}
+
+html[dir="rtl"] .loopstack-pill-btn {
+  font-family: var(--font-sans-arabic);
+}
+
+.loopstack-pill-btn:hover:not(:disabled) {
+  background-color: #ffffff;
+  color: #000000;
+  border-color: #ffffff;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 30px rgba(0, 0, 0, 0.3);
+}
+
+.loopstack-pill-btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.loopstack-pill-btn-inverted {
+  font-family: var(--ls-font-outfit);
+  color: #000000;
+  background-color: #ffffff;
+  border: 1px solid #ffffff;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 4px 25px rgba(0, 0, 0, 0.4);
+  outline: none;
+}
+
+html[dir="rtl"] .loopstack-pill-btn-inverted {
+  font-family: var(--font-sans-arabic);
+}
+
+.loopstack-pill-btn-inverted:hover:not(:disabled) {
+  background-color: #000000;
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.45);
+  transform: translateY(-2px);
+}
+
+/* Pulsing neon-green #39FF14 status dot */
+.loopstack-blinking-dot {
+  width: 10px;
+  height: 10px;
+  background-color: #39FF14;
+  border-radius: 50%;
+  position: relative;
+  display: inline-block;
+  flex-shrink: 0;
+  animation: ls-pulse-glow 2s infinite ease-in-out;
+}
+
+.loopstack-blinking-dot::after {
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: -5px;
+  right: -5px;
+  bottom: -5px;
+  background-color: rgba(57, 255, 20, 0.45);
+  border-radius: 50%;
+  animation: ls-wave-expand 2s infinite ease-in-out;
+}
+
+@keyframes ls-pulse-glow {
+  0%, 100% {
+    opacity: 0.5;
+    transform: scale(0.85);
+    box-shadow: 0 0 4px rgba(57, 255, 20, 0.3);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.1);
+    box-shadow: 0 0 12px rgba(57, 255, 20, 0.9);
+  }
+}
+
+@keyframes ls-wave-expand {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(2.3);
+    opacity: 0;
+  }
+}
+
+/* Word-by-word masked slide-up + blur reveal */
+.ls-word-wrapper {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding-bottom: 0.15em;
+  margin-bottom: -0.15em;
+}
+
+.ls-word-inner {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(105%);
+  filter: blur(20px);
+  animation: ls-word-reveal-mask 1.3s cubic-bezier(0.05, 0.9, 0.1, 1) forwards;
+}
+
+@keyframes ls-word-reveal-mask {
+  0% {
+    opacity: 0;
+    transform: translateY(105%);
+    filter: blur(20px);
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+/* Letter-by-letter masked slide-from-left + blur reveal */
+.ls-letter-wrapper {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  line-height: 0.85;
+}
+
+.ls-letter-inner {
+  display: inline-block;
+  opacity: 0;
+  transform: translateX(-105%);
+  filter: blur(20px);
+  animation: ls-letter-reveal-mask 1.2s cubic-bezier(0.05, 0.9, 0.1, 1) forwards;
+}
+
+@keyframes ls-letter-reveal-mask {
+  0% {
+    opacity: 0;
+    transform: translateX(-105%);
+    filter: blur(20px);
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.95;
+    transform: translateX(0);
+    filter: blur(0);
+  }
+}
+
+/* Custom LERP cursor ring + frosted SAY HELLO! glass pill */
+.ls-glass-cursor-card {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 99999;
+  pointer-events: none;
+  padding: 0.75rem 1.5rem;
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 9999px;
+  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.15);
+  transform: translate(-50%, -50%) scale(0);
+  opacity: 0;
+  will-change: transform, opacity;
+  transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+    background 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ls-glass-cursor-card.active {
+  opacity: 1;
+}
+
+.ls-cursor-card-text {
+  font-family: var(--ls-font-general);
+  font-size: 0.85rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: #39FF14;
+  text-transform: uppercase;
+  white-space: nowrap;
+  text-shadow: 0 0 8px rgba(57, 255, 20, 0.45);
+}
+
+.ls-cursor-ring-outline {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 48px;
+  height: 48px;
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  border-radius: 50%;
+  z-index: 99998;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(0);
+  opacity: 0;
+  will-change: transform, opacity;
+  transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.4s ease;
+}
+
+.ls-cursor-ring-outline.active {
+  opacity: 1;
+}
+
+.ls-cursor-ring-outline.expanded {
+  border-color: rgba(255, 255, 255, 0.15);
+}
+
+@media (hover: none) {
+  .ls-glass-cursor-card,
+  .ls-cursor-ring-outline {
+    display: none !important;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -88,4 +601,201 @@ input[type="range"].tazrzit-slider::-moz-range-thumb {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+  .ls-glass-cursor-card,
+  .ls-cursor-ring-outline {
+    display: none !important;
+  }
 }
+
+/* ============================================================================
+   404 Error Page Glow & Liquid Glass Pill
+   ============================================================================ */
+.four-oh-four {
+  text-shadow: 0 0 80px rgba(255, 255, 255, 0.3), 0 0 160px rgba(255, 255, 255, 0.1);
+}
+
+.liquid-glass {
+  background: rgba(255, 255, 255, 0.01);
+  background-blend-mode: luminosity;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  border: none;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.1);
+  position: relative;
+  overflow: hidden;
+}
+
+.liquid-glass::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.4px;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.45) 0%,
+    rgba(255, 255, 255, 0.15) 20%,
+    rgba(255, 255, 255, 0) 40%,
+    rgba(255, 255, 255, 0) 60%,
+    rgba(255, 255, 255, 0.15) 80%,
+    rgba(255, 255, 255, 0.45) 100%
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* ============================================================================
+   Apple Liquid Glass Icon System (Transparent Glossy Frosted Refraction)
+   ============================================================================ */
+@layer components {
+  .apple-glass-icon,
+  .apple-glass-squircle,
+  .apple-glass-badge,
+  .apple-glass-webgl {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    color: #f8fafc;
+    background: linear-gradient(
+      152deg,
+      rgba(255, 255, 255, 0.24) 0%,
+      rgba(255, 255, 255, 0.06) 46%,
+      rgba(255, 255, 255, 0.14) 100%
+    );
+    border: none;
+    box-shadow:
+      inset 0 1px 1.5px rgba(255, 255, 255, 0.62),
+      inset 0 -1px 1px rgba(255, 255, 255, 0.14),
+      0 8px 24px -6px rgba(0, 0, 0, 0.55);
+    transition:
+      transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+      background 240ms ease,
+      box-shadow 240ms ease,
+      color 240ms ease;
+  }
+
+  .apple-glass-icon,
+  .apple-glass-squircle,
+  .apple-glass-badge {
+    backdrop-filter: blur(18px) saturate(190%);
+    -webkit-backdrop-filter: blur(18px) saturate(190%);
+  }
+
+  .apple-glass-icon {
+    border-radius: 9999px;
+  }
+
+  .apple-glass-squircle {
+    border-radius: 14px;
+  }
+
+  .apple-glass-badge {
+    border-radius: 9999px;
+  }
+
+  /* Specular crystal rim gradient around every Apple glass icon */
+  .apple-glass-icon::before,
+  .apple-glass-squircle::before,
+  .apple-glass-badge::before,
+  .apple-glass-webgl::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(
+      145deg,
+      rgba(255, 255, 255, 0.72) 0%,
+      rgba(255, 255, 255, 0.22) 28%,
+      rgba(255, 255, 255, 0.04) 52%,
+      rgba(255, 255, 255, 0.18) 76%,
+      rgba(255, 255, 255, 0.56) 100%
+    );
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  /* Glossy curved upper reflection sheen */
+  .apple-glass-icon::after,
+  .apple-glass-squircle::after,
+  .apple-glass-badge::after,
+  .apple-glass-webgl::after {
+    content: "";
+    position: absolute;
+    inset: 1px 1px auto 1px;
+    height: 54%;
+    border-radius: inherit;
+    background: radial-gradient(
+      120% 95% at 50% 0%,
+      rgba(255, 255, 255, 0.44) 0%,
+      rgba(255, 255, 255, 0.14) 52%,
+      rgba(255, 255, 255, 0) 100%
+    );
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .apple-glass-icon > *,
+  .apple-glass-squircle > *,
+  .apple-glass-badge > *,
+  .apple-glass-webgl > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .apple-glass-icon svg,
+  .apple-glass-squircle svg,
+  .apple-glass-badge svg,
+  .apple-glass-webgl svg {
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45))
+      drop-shadow(0 0 6px rgba(255, 255, 255, 0.25));
+  }
+
+  a.apple-glass-icon:hover,
+  button.apple-glass-icon:hover:not(:disabled),
+  a.apple-glass-squircle:hover,
+  button.apple-glass-squircle:hover:not(:disabled),
+  button.apple-glass-webgl:hover:not(:disabled) {
+    color: #ffffff;
+    background: linear-gradient(
+      152deg,
+      rgba(255, 255, 255, 0.34) 0%,
+      rgba(255, 255, 255, 0.11) 46%,
+      rgba(255, 255, 255, 0.22) 100%
+    );
+    box-shadow:
+      inset 0 1px 2px rgba(255, 255, 255, 0.8),
+      inset 0 -1px 1.5px rgba(255, 255, 255, 0.22),
+      0 10px 28px -4px rgba(255, 255, 255, 0.22),
+      0 8px 24px rgba(0, 0, 0, 0.55);
+    scale: 1.05;
+  }
+
+  a.apple-glass-icon:active,
+  button.apple-glass-icon:active:not(:disabled),
+  a.apple-glass-squircle:active,
+  button.apple-glass-squircle:active:not(:disabled),
+  button.apple-glass-webgl:active:not(:disabled) {
+    scale: 0.95;
+  }
+
+  .apple-glass-active {
+    background: linear-gradient(
+      152deg,
+      rgba(255, 255, 255, 0.42) 0%,
+      rgba(255, 255, 255, 0.18) 48%,
+      rgba(255, 255, 255, 0.28) 100%
+    );
+    color: #ffffff;
+    box-shadow:
+      inset 0 1px 2px rgba(255, 255, 255, 0.88),
+      0 0 18px rgba(255, 255, 255, 0.28),
+      0 8px 22px rgba(0, 0, 0, 0.5);
+  }
+}
+

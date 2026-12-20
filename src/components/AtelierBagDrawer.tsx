@@ -51,7 +51,9 @@ export const AtelierBagDrawer: React.FC<AtelierBagDrawerProps> = ({
       >
         <div className="flex items-center justify-between border-b border-[#2D3138] px-6 py-5">
           <div className="flex items-center gap-3">
-            <ShoppingBag className="h-4 w-4 text-[#C9A661]" aria-hidden="true" />
+            <span className="apple-glass-squircle flex h-9 w-9 items-center justify-center rounded-[11px]" aria-hidden="true">
+              <ShoppingBag className="h-4 w-4 text-[#DFC080]" aria-hidden="true" />
+            </span>
             <h2 className="font-display text-2xl font-medium text-[#F0F2F5]">
               {t.bagTitle}
             </h2>
@@ -60,7 +62,7 @@ export const AtelierBagDrawer: React.FC<AtelierBagDrawerProps> = ({
             type="button"
             onClick={onClose}
             aria-label={t.closeLabel}
-            className="cursor-pointer flex h-10 w-10 items-center justify-center border border-[#2D3138] text-[#C2C8D0] transition-colors hover:border-[#C9A661] hover:text-[#F0F2F5]"
+            className="apple-glass-icon flex h-10 w-10 cursor-pointer items-center justify-center"
           >
             <X className="h-4 w-4" />
           </button>
@@ -96,21 +98,21 @@ export const AtelierBagDrawer: React.FC<AtelierBagDrawerProps> = ({
                         type="button"
                         onClick={() => onRemoveItem(item.productId, item.sizeSummary)}
                         aria-label={t.bagRemove}
-                        className="cursor-pointer p-1 text-[#8E95A0] transition-colors hover:text-[#F0F2F5]"
+                        className="apple-glass-icon flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center text-white/70 hover:text-white"
                       >
-                        <Trash2 className="h-4 w-4" />
+                        <Trash2 className="h-3.5 w-3.5" />
                       </button>
                     </div>
                     <p className="mt-1.5 font-data text-xs text-[#C2C8D0]">
                       {item.sizeSummary || item.variant}
                     </p>
                     <div className="mt-3 flex items-center justify-between">
-                      <div className="inline-flex items-center border border-[#2D3138] bg-[#0B0C0E]">
+                      <div className="inline-flex items-center rounded-full border border-[#2D3138] bg-[#0B0C0E] p-0.5">
                         <button
                           type="button"
                           onClick={() => onUpdateQuantity(item.productId, item.sizeSummary, -1)}
                           aria-label={t.decreaseSize}
-                          className="cursor-pointer flex h-8 w-8 items-center justify-center text-[#C2C8D0] hover:bg-[#1B1D22] hover:text-[#F0F2F5]"
+                          className="apple-glass-icon flex h-8 w-8 cursor-pointer items-center justify-center"
                         >
                           <Minus className="h-3 w-3" />
                         </button>
@@ -121,7 +123,7 @@ export const AtelierBagDrawer: React.FC<AtelierBagDrawerProps> = ({
                           type="button"
                           onClick={() => onUpdateQuantity(item.productId, item.sizeSummary, 1)}
                           aria-label={t.increaseSize}
-                          className="cursor-pointer flex h-8 w-8 items-center justify-center text-[#C2C8D0] hover:bg-[#1B1D22] hover:text-[#F0F2F5]"
+                          className="apple-glass-icon flex h-8 w-8 cursor-pointer items-center justify-center"
                         >
                           <Plus className="h-3 w-3" />
                         </button>
