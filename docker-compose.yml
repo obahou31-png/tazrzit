@@ -1,19 +1,47 @@
 services:
+  db:
+    image: postgres:16-alpine
+    container_name: tazrzit-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${SQL_DB_NAME:-tazrzit}
+      POSTGRES_USER: ${SQL_USER:-tazrzit}
+      POSTGRES_PASSWORD: ${SQL_PASSWORD:-tazrzit_local_change_me}
+    volumes:
+      - tazrzit_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
   tazrzit:
     build:
       context: .
       dockerfile: Dockerfile
     container_name: tazrzit-marketplace
     restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
     ports:
-      - "3000:3000"
+      - "${PORT:-3000}:3000"
     environment:
       NODE_ENV: production
       PORT: 3000
       APP_URL: ${APP_URL:-http://localhost:3000}
+      SESSION_SECRET: ${SESSION_SECRET:-}
       ADMIN_EMAILS: ${ADMIN_EMAILS:-obahou31@gmail.com}
+      SQL_HOST: ${SQL_HOST:-db}
+      SQL_DB_NAME: ${SQL_DB_NAME:-tazrzit}
+      SQL_USER: ${SQL_USER:-tazrzit}
+      SQL_PASSWORD: ${SQL_PASSWORD:-tazrzit_local_change_me}
+      SQL_ADMIN_USER: ${SQL_ADMIN_USER:-${SQL_USER:-tazrzit}}
+      SQL_ADMIN_PASSWORD: ${SQL_ADMIN_PASSWORD:-${SQL_PASSWORD:-tazrzit_local_change_me}}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
       CMI_MERCHANT_ID: ${CMI_MERCHANT_ID:-}
       CMI_SECRET_KEY: ${CMI_SECRET_KEY:-}
     volumes:
@@ -21,5 +49,6 @@ services:
       - tazrzit_data_store:/app/data_store
 
 volumes:
+  tazrzit_postgres_data:
   tazrzit_uploads:
   tazrzit_data_store:
